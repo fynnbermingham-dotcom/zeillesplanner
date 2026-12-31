@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Zeillesplanner</title>
+<meta name="claude:search" content="Nederlandstalige planner voor zeillessen op de telefoon. Je kiest niveau, groep, boten, windkracht, duur en doel en krijgt een lesplan als stapel kleurige speelkaarten om doorheen te vegen, met tijden, baanschetsen, fouten en makkelijkere en moeilijkere versies. Met een bewerkbare oefeningenbibliotheek, eigen windgrenzen, bewaarde plannen en een pdf van één pagina. Sailing lesson planner.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--roze:#f6a9c6;--ink:#111;--wit:#fff;--geel:#ffc400;--rood:#c92a1e;--soft:#444;--lijn:#111}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--roze);color:var(--ink);font:500 16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,.kop{line-height:1.08;margin:0;font-weight:900}
+h1{font-size:26px}h2{font-size:25px}h3{font-size:22px}
+p{margin:0}ul{margin:4px 0 0;padding-left:18px}b{font-weight:700}
+.in{max-width:920px;margin:auto;padding-inline:14px}
+.band{padding-block:10px 4px}
+.sec{padding-block:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:3px solid currentColor;background:none;padding:6px 14px;font-weight:700;cursor:pointer}
+button.vol{background:var(--geel);color:#111;border-color:#111}
+button.rood{background:var(--rood);color:#fff;border-color:#111}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #2340ff;outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;border:3px solid #111;border-radius:10px;background:#fff;color:#111;padding:6px 10px;font-size:16px}
+textarea{min-height:92px;resize:vertical}
+label,.lab{display:block;font-weight:700}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0}
+.rij{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;display:inline-flex}.chip input{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}
+.chip span{display:flex;align-items:center;min-height:44px;padding:6px 14px;border:3px solid #111;border-radius:999px;background:#fff;font-weight:700}
+.chip input:checked+span{background:#111;color:#fff}
+.chip input:focus-visible+span{outline:3px solid #2340ff;outline-offset:2px}
+.paneel{background:#111;color:#fff;border-radius:18px;padding:10px}
+.paneel h2{font-size:16px;margin-bottom:9px}
+.wind{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.wind button{padding:0;min-height:46px;border:0;border-radius:9px;font-size:19px;font-weight:900;color:#111}
+.wind .ok{background:#fff}.wind .let{background:var(--geel)}.wind .stop{background:#ff4b2b}
+.wind [aria-pressed=true]{outline:4px solid var(--roze);outline-offset:1px;transform:translateY(-4px);z-index:1}
+.uitleg{font-weight:700;font-size:14px;margin-top:8px}
+#instel{background:#fff;border:3px solid #111;border-radius:18px;padding:4px 14px;margin-top:10px}
+#instel[open]{padding-bottom:16px}
+summary{cursor:pointer;font-weight:700;min-height:44px;padding-top:10px}
+#invoer{display:grid;gap:16px;margin-top:8px}
+.vel{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px}
+.alarm{padding:14px;border-radius:16px;border:4px solid #111;display:grid;gap:8px}
+.alarm.stop{background:var(--rood);color:#fff}.alarm.let{background:var(--geel);color:#111}
+.alarm h3{font-size:23px}
+.meld{background:#fff;border:3px solid #111;padding:12px 14px;border-radius:14px}
+#plan{display:grid;gap:10px;padding-block:12px}
+.tijd{display:flex;height:30px;gap:3px}.tijd button{min-height:0;height:100%;padding:0;border:3px solid #111;border-radius:6px}
+.tijd button[aria-current]{outline:3px solid #111;outline-offset:2px}
+.rolbar{display:flex;justify-content:space-between;align-items:center;gap:8px}.rolbar button{background:#fff}.rolbar output{font-weight:900;font-size:19px}
+:root{--scherm:calc(100vh - 88px)}
+@supports(height:100dvh){:root{--scherm:calc(100dvh - 88px - env(safe-area-inset-bottom,0px))}}
+.rol{overflow-y:hidden;display:flex;align-items:flex-start;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-14px;padding:4px max(14px,calc(50% - 190px)) 10px;scrollbar-width:none;position:relative}
+.rol::-webkit-scrollbar{display:none}
+.krt{flex:0 0 min(84vw,380px);min-height:var(--scherm);scroll-snap-align:center;border:4px solid #111;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.krt>.rij:last-child{margin-top:auto}
+.krt .cijfers{display:flex;justify-content:space-between;font-weight:900;font-size:21px}
+.krt h3{font-size:26px}
+.krt .soort{color:inherit;font-weight:700}
+.krt button{background:none}
+.stap{display:inline-flex;align-items:center;gap:6px}.stap button{width:44px;padding:0;font-size:24px;line-height:1}.stap output{min-width:64px;text-align:center;font-weight:900}
+.stem{background:#111;color:#fff;text-align:center;font-weight:900;font-size:30px;line-height:1;padding:12px 0;transform:rotate(-5deg);margin:2px -22px;border:3px solid #fff}
+.plaat,.oefg svg,.sch svg{width:100%;height:auto;display:block;border:4px solid #111;border-radius:12px;background:#fff}
+.meter{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;font-weight:700}
+.meter span:last-child{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.meter i{height:16px;border:2px solid #111;border-radius:4px;background:#0003}.meter i.v{background:#fff}.meter i.nu{background:#111;box-shadow:0 0 0 2px #fff inset}
+.oefg{display:grid;gap:12px}
+.twee{display:grid;gap:12px}
+@media(min-width:680px){dialog .oefg{grid-template-columns:300px minmax(0,1fr)}dialog .twee{grid-template-columns:1fr 1fr}}
+.lt{color:var(--rood);font-weight:700}
+.krt .lt,.krt .past{color:inherit;border:3px solid currentColor;border-radius:10px;padding:8px 10px}
+.k0{background:#2340ff;color:#fff}.k1{background:#ffc400;color:#111}.k2{background:#0b6b4f;color:#fff}.k3{background:#c92a1e;color:#fff}.k4{background:#19c3b1;color:#111}.k5{background:#6a2fc4;color:#fff}.k6{background:#ff7a2f;color:#111}.k7{background:#ff7eb6;color:#111}
+nav{position:fixed;inset:auto 0 0;background:#111;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav a{color:#fff;text-decoration:none;text-align:center;padding:15px 2px;font-weight:700;font-size:14px;border-radius:12px}
+nav a[aria-current]{background:var(--geel);color:#111}
+.lijst{display:grid;gap:12px;margin-top:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.lijst>button,.lijst>div{border:4px solid #111;border-radius:18px;text-align:left;padding:14px;font-weight:500;display:grid;gap:4px;width:100%;align-content:start}
+.lijst>:nth-child(8n+1){background:#2340ff;color:#fff}.lijst>:nth-child(8n+2){background:#ffc400;color:#111}.lijst>:nth-child(8n+3){background:#0b6b4f;color:#fff}.lijst>:nth-child(8n+4){background:#c92a1e;color:#fff}
+.lijst>:nth-child(8n+5){background:#19c3b1;color:#111}.lijst>:nth-child(8n+6){background:#6a2fc4;color:#fff}.lijst>:nth-child(8n+7){background:#ff7a2f;color:#111}.lijst>:nth-child(8n){background:#ff7eb6;color:#111}
+.lib-vol>button,.lib-vol>div{min-height:var(--scherm);gap:12px;scroll-margin-top:6px}
+.lib-vol svg{width:100%;height:auto;border:4px solid #111;border-radius:12px;background:#fff}
+.lib-vol ul{margin:0}.lib-vol .rij{margin-top:auto}
+.lijst>p{background:#fff;color:#111;border:3px solid #111;border-radius:14px;padding:12px 14px}
+.lijst b{font-size:19px;font-weight:900;line-height:1.15}.lijst .soort{color:inherit}
+.lijst>div button{background:#fff;color:#111;border-color:#111}
+.soort{color:var(--soft);font-size:15px}
+dialog{border:4px solid #111;border-radius:22px;background:#fff;color:#111;width:min(680px,calc(100vw - 20px));max-height:88dvh;padding:16px;overflow:auto}dialog::backdrop{background:#000b}
+dialog form{display:grid;gap:14px;margin-top:12px}
+.kopd{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.vak{background:#fff;border:4px solid #111;border-radius:18px;padding:14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 4px;border-bottom:2px solid #111}th{font-size:14px}td select{min-width:64px}
+#toast{position:fixed;left:14px;right:14px;bottom:92px;max-width:460px;margin:auto;background:#111;color:#fff;border:3px solid #fff;border-radius:14px;padding:12px 14px;z-index:9}
+#toast button{margin-left:6px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.wind [aria-pressed=true]{transform:none}}
+</style></head><body>
+<main>
+<section id="v-plan">
+ <div class="in">
+  <div class="band"><h1>Zeillesplanner</h1></div>
+  <div class="paneel"><h2>Windkracht (Bft)</h2><div class="wind" id="wind" role="group" aria-label="Windkracht"></div><p class="uitleg" id="windtekst" aria-live="polite"></p></div>
+  <details id="instel"><summary id="samen">Les instellen</summary><form id="invoer">
+  <fieldset><legend>Niveau (kies er meer bij een gemengde groep)</legend><div class="rij" id="niveaus"></div></fieldset>
+  <fieldset><legend>Boten</legend><div class="rij" id="boten"></div></fieldset>
+  <div class="vel">
+   <label>Lesdoel<select id="doel"></select></label>
+   <label>Aantal cursisten<input id="n" type="number" inputmode="numeric" min="1" max="40"></label>
+   <label>Aantal volgboten<input id="volg" type="number" inputmode="numeric" min="0" max="8"></label>
+   <label id="kiel-l">Aantal kielboten<input id="kiel" type="number" inputmode="numeric" min="1" max="8"></label>
+   <label id="crew-l">Kinderen per Pico<select id="crew"><option value="2">2</option><option value="1">1</option></select></label>
+   <label>Waar ben jij?<select id="plek"><option value="volgboot">In de volgboot</option><option value="pico">Mee in een Pico</option><option value="kiel">Aan boord van de kielboot</option></select></label>
+   <label>Lesduur<select id="duur"></select></label>
+   <label>Begintijd<input id="start" type="time"></label>
+  </div>
+  <details><summary>Meer: opleiding, plek, datum, windvlagen, onweer</summary><div class="vel">
+   <label>Opleiding<select id="opl"><option>Jeugdzeilen</option><option>Zwaardboot 1-mans</option><option>Zwaardboot 2-mans</option><option>Kielboot</option></select></label>
+   <label>Vaarplek<input id="water" list="wl" maxlength="40"><datalist id="wl"><option>boei A6<option>boei A9<option>een zijwater</datalist></label>
+   <label>Datum<input id="datum" type="date"></label>
+   <label>Windvlagen tot (Bft)<select id="vlaag"></select></label></div>
+   <div class="rij" style="margin-top:12px"><label class="chip"><input type="checkbox" id="onweer"><span>Onweer verwacht</span></label><label class="chip"><input type="checkbox" id="sterk"><span>Sterke zeiler of instructeur in elke boot</span></label><label class="chip"><input type="checkbox" id="wal"><span>Walles maken</span></label></div>
+  </details>
+  <div class="rij"><label class="chip"><input type="checkbox" id="spel"><span>Spel op het water (standaard 's middags)</span></label></div>
+  <button class="vol" id="maak">Maak lesplan</button>
+ </form></details>
+  <div id="plan"></div>
+ </div>
+</section>
+<section id="v-oefeningen" hidden><div class="band"><div class="in"><h1>Oefeningen</h1><p>Tik op een oefening om hem te bekijken of te wijzigen.</p></div></div><div class="in sec"><div class="vel"><label>Zoeken<input id="zoek" type="search"></label><label>Soort<select id="fsoort"><option value="">Alles</option><option value="oefening">Oefeningen</option><option value="spel">Spellen</option><option value="wal">Wallessen</option></select></label><label>Niveau<select id="fniv"></select></label></div><div class="rij" style="margin-top:14px"><button id="nieuw">Nieuwe oefening</button><button id="terugzet" hidden>Verwijderde terugzetten</button></div><div class="lijst lib-vol" id="lib"></div></div></section>
+<section id="v-bewaard" hidden><div class="band"><div class="in"><h1>Bewaarde plannen</h1><p id="opslag"></p></div></div><div class="in sec"><div class="lijst lib-vol" id="plannen"></div></div></section>
+<section id="v-grenzen" hidden><div class="band"><div class="in"><h1>Grenzen</h1><p>Vanaf de waarschuwing vaar je met extra zorg. Vanaf stop plant de app geen cursisten die zelfstandig varen.</p></div></div><div class="in sec"><div class="vak" id="grens"></div></div></section>
+</main>
+<nav aria-label="Hoofdmenu"><a href="#plan">Plan</a><a href="#oefeningen">Oefeningen</a><a href="#bewaard">Bewaard</a><a href="#grenzen">Grenzen</a></nav>
+<dialog id="dlg" aria-labelledby="dlgkop"></dialog><div id="toast" role="status" hidden></div>
+<script src="bibliotheek.js"></script><script src="motor.js"></script><script src="pdf.js"></script><script src="app.js"></script>
+<script async src="jspdf.umd.min.js"></script>
+</body></html>
