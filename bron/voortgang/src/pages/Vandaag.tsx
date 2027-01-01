@@ -74,7 +74,7 @@ export function Vandaag() {
             {actief.length}
           </a>
           <div className="relative max-w-[calc(100%-150px)] pointer-events-none">
-            <p className="text-[15px] leading-none font-bold mb-3">Bakstag</p>
+            <p className="text-[15px] leading-none font-bold w-fit -m-2 p-2 mb-1 pointer-events-auto" onClick={() => (window.parent as { Ei?: { toon(n: number): void } }).Ei?.toon(1)}>Bakstag</p>
             <h1 className={cx('font-cijfer font-extrabold leading-[.95]', naam.length > 7 ? 'text-[34px]' : 'text-[38px]')}>{groet()}{naam && <>,<br />{naam}</>}</h1>
             <p className="mt-2 text-[15px]">{formatDatum(lokaleDatum(), true)}{data.instellingen.zeilschool && <><br />{data.instellingen.zeilschool}</>}</p>
             {actief.length > 0 && (

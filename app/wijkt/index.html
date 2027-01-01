@@ -282,6 +282,8 @@ function eind() {
   bewaar();
 }
 $('niveaus').onclick = e => { const b = e.target.closest('button'); if (b) speelRonde(+b.dataset.n, Q.ronde(+b.dataset.n, nieuwZaad())); };
+// De tekst ligt over de tekening heen, dus kijk zelf of de tik op de boot was.
+$('affiche').onclick = e => { const r = $('affiche').querySelector('svg g').getBoundingClientRect(); if (!e.target.closest('button') && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) parent.Ei?.toon(5); };
 $('verder').onclick = verder; $('verder').onkeydown = e => { if (e.repeat) e.preventDefault(); };
  $('stop').onclick = () => { start(); scrollTo(0, 0); };
 $('nog').onclick = () => { film.t = 0; tn = toneel($('doek'), scene); loop(0); };

@@ -49,6 +49,7 @@ $('#kapotknop').onclick = () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(Object.fromEntries(kapot().map(k => [k, localStorage.getItem(k)])))], { type: 'application/json' })); a.download = 'biesbos-onleesbaar.json'; document.body.append(a); a.click(); a.remove();
 };
 $('#sluit').onclick = () => menu.close();
+$('#menukop img').onclick = () => { menu.close(); Ei.toon(4); };
 menu.onclick = e => { if (e.target === menu) menu.close(); };
 $('#maak').onclick = async () => {
   const d = new Date(), z = n => String(n).padStart(2, '0'), naam = `biesbos-back-up-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.json`;
