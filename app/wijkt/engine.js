@@ -39,10 +39,12 @@
     return { soort: 'kruisen' };
   }
   const loefhoogte = (s, b) => dot([b.x, b.y], dir(s.wind));
-  function soortregel(s) {                                       // 6.17 lid 6, 7 en 9
+  const RANG = { motor: 0, spier: 1, zeil: 2 };                 // wie het makkelijkst stuurt, wijkt
+  function soortregel(s) {                                       // 6.17 en 6.04, lid 3 en verder. wijkt 2 = allebei
     const [a, b] = s.boten;
-    if (a.t !== b.t) return { regel: 'motor', wijkt: a.t === 'motor' ? 0 : 1 };
-    if (a.t === 'motor') return { regel: null, wijkt: -1 };       // twee motorboten: niet in deze quiz
+    if (!!a.groot !== !!b.groot) return { regel: 'groot', wijkt: a.groot ? 1 : 0 };
+    if (a.t !== b.t) return { regel: a.t === 'spier' || b.t === 'spier' ? 'spier' : 'motor', wijkt: RANG[a.t] < RANG[b.t] ? 0 : 1 };
+    if (a.t !== 'zeil') return ontmoeting(a, b).soort === 'tegengesteld' ? { regel: 'beide', wijkt: 2 } : { regel: 'rechts', wijkt: peiling(a, b) > 0 ? 0 : 1 };
     const ka = zeilkant(a.h, s.wind), kb = zeilkant(b.h, s.wind);
     if (ka !== kb) return { regel: 'boeg', wijkt: ka === 1 ? 0 : 1 };
     return { regel: 'loef', wijkt: loefhoogte(s, a) > loefhoogte(s, b) ? 0 : 1 };
@@ -50,7 +52,6 @@
   function oordeel(s) {
     const [a, b] = s.boten, o = ontmoeting(a, b);
     if (o.soort === 'oplopen') return { regel: 'oplopen', wijkt: o.oploper };
-    if (o.soort !== 'kruisen') return { regel: null, wijkt: -1 };
     const wa = volgtWal(s, a), wb = volgtWal(s, b);
     if (wa !== wb) return { regel: 'wal', wijkt: wa ? 1 : 0 };    // lid 2 gaat voor
     if (wa && wb) return { regel: null, wijkt: -1 };
@@ -71,7 +72,7 @@
           if (opzij * m.kant < 13) doel = v.h + m.kant * m.delta; else fase = 1;
           if (fase) doel = v.h;
         } else {
-          if (!fase && voor < -11) fase = 1;
+          if (!fase && voor < -(s.achter || 11)) fase = 1;
           if (m.soort === 'vaart') vaart = fase ? v0 : v0 * 0.15;
           else if (!fase || m.soort === 'overstag') doel = h0 + m.delta;
           if (fase && s.as !== null && m.soort !== 'overstag') {   // langs de oever verder, niet erin
@@ -104,11 +105,11 @@
       if (Math.max(Math.abs(G.x), Math.abs(G.y)) > VIEW - 3) return null;
       if (i * DT < 13 && Math.max(Math.abs(V.x), Math.abs(V.y)) > VIEW - 3) return null;
     }
-    return min >= FREE ? { min, achter, langs } : null;
+    return min >= (s.vrij || FREE) ? { min, achter, langs } : null;
   }
   // Ook na het einde van het filmpje mogen de boten niet alsnog naar elkaar toe varen.
   function blijftVrij(s, wijkt, m) {
-    return m.soort === 'oplopen' || speel(s, wijkt, m, 40).every(f => len([f[0].x - f[1].x, f[0].y - f[1].y]) >= FREE);
+    return m.soort === 'oplopen' || speel(s, wijkt, m, 40).every(f => len([f[0].x - f[1].x, f[0].y - f[1].y]) >= (s.vrij || FREE));
   }
   function manoeuvre(s, wijkt) {
     const g = s.boten[wijkt], a = s.boten[1 - wijkt], T = 15.5, lijst = [];
@@ -119,7 +120,7 @@
       for (const delta of [30, 38, 46]) lijst.push({ soort: 'oplopen', kant, delta });
     } else {
       for (let d = 25; d <= 90; d += 5) lijst.push({ soort: 'koers', delta: d }, { soort: 'koers', delta: -d });
-      if (g.t === 'motor') lijst.push({ soort: 'vaart' });
+      if (g.t !== 'zeil') lijst.push({ soort: 'vaart' });
       else { const k = twa(g.h, s.wind); if (Math.abs(k) <= 62) lijst.push({ soort: 'overstag', delta: k + Math.sign(k) * 50 }); }   // alleen vanaf (bijna) aan de wind
     }
     let nood = null;
@@ -206,13 +207,14 @@
 
   const NAAM = ['rode', 'witte'], hoofd = x => x[0].toUpperCase() + x.slice(1);
   const naam = i => 'de ' + NAAM[i] + ' boot';
+  const wie = (s, i) => { const b = s.boten[i]; return b.vorm === 'pont' ? 'de ' + NAAM[i] + ' veerpont' : b.groot ? 'het ' + NAAM[i] + ' schip' : naam(i); };
   function artikel(s) {
     const o = s.boten[s.wijkt].t, a = s.boten[1 - s.wijkt].t;
     return { boeg: 'BPR art. 6.17 lid 6 onder a', loef: 'BPR art. 6.17 lid 6 onder b', motor: 'BPR art. 6.17 lid 9', wal: 'BPR art. 6.17 lid 2',
       oplopen: 'BPR art. 6.01, 6.09 lid 1 en 6.10 lid ' + (o === 'zeil' && a === 'zeil' ? '2' : '1') }[s.regel];
   }
   function uitleg(s) {
-    const g = hoofd(naam(s.wijkt)), v = naam(1 - s.wijkt);
+    const g = hoofd(wie(s, s.wijkt)), v = wie(s, 1 - s.wijkt);
     if (s.regel === 'boeg') return `${g} wijkt, want die heeft het zeil over stuurboord en ${v} heeft het zeil over bakboord.`;
     if (s.regel === 'loef') return `${g} wijkt, want beide boten hebben het zeil aan dezelfde kant en dan wijkt de boot aan loef, de kant waar de wind vandaan komt.`;
     if (s.regel === 'motor') return `${g} wijkt, want een kleine motorboot wijkt voor een kleine zeilboot als geen van beide de stuurboordzijde van het vaarwater volgt.`;
@@ -220,15 +222,15 @@
     return `${g} moet vrij blijven, want die haalt ${v} van achteren in (oplopen)` + ({ motor: ', ook al zeilt die en vaart de ander op de motor.', loef: ', ook al vaart die aan lij.', boeg: ', hoe de zeilen ook staan.' }[s.anders] || ', en dat mag alleen als het zonder gevaar kan.');
   }
   function manTekst(s) {
-    const g = hoofd(naam(s.wijkt)), v = naam(1 - s.wijkt), b = s.boten[s.wijkt], m = s.man;
+    const g = hoofd(wie(s, s.wijkt)), v = wie(s, 1 - s.wijkt), b = s.boten[s.wijkt], m = s.man;
     const eind = m.langs ? ` en gaat achter ${v} langs.` : m.achter ? ` en blijft achter ${v}.` : ` en blijft vrij van ${v}.`;
     if (m.soort === 'oplopen') return `${g} gaat ${b.t === 'zeil' && s.boten[1 - s.wijkt].t === 'zeil' ? 'aan loef (de kant van de wind)' : 'aan bakboord (links)'} voorbij, met ruime afstand.`;
     if (m.soort === 'vaart') return `${g} mindert vaart en laat ${v} voorgaan.`;
     if (m.soort === 'overstag') return `${g} gaat overstag (met de boeg door de wind) en blijft vrij van ${v}.`;
-    if (b.t === 'motor') return `${g} stuurt naar ${m.delta > 0 ? 'stuurboord' : 'bakboord'}${eind}`;
+    if (b.t !== 'zeil') return `${g} stuurt naar ${m.delta > 0 ? 'stuurboord' : 'bakboord'}${eind}`;
     return `${g} ${Math.sign(m.delta) === Math.sign(twa(b.h, s.wind)) ? 'loeft op (naar de wind toe)' : 'valt af (van de wind weg)'}${eind}`;
   }
-  const soort = b => (b.t === 'motor' ? 'motorboot' : 'zeilboot');
-  const zeilTekst = (s, i) => { const b = s.boten[i]; return b.t === 'motor' ? 'vaart op de motor' : 'zeil over ' + (zeilkant(b.h, s.wind) < 0 ? 'bakboord' : 'stuurboord'); };
-  root.Quiz = { soort, zeilTekst, hoofd, NAAM, maak, ronde, oordeel, ontmoeting, volgtWal, soortregel, speel, artikel, uitleg, manTekst, zeilpunt, zeilkant, twa, norm, dir, rng, naam, loefhoogte, dwars, peiling, HOLD, DT, BANK, VIEW, FREE, MIX };
+  const soort = b => ({ vracht: 'vrachtschip, langer dan 20 meter', passagier: 'passagiersschip met een gele ruit', pont: 'veerpont' }[b.vorm] || { motor: 'motorboot', spier: 'roeiboot', zeil: 'zeilboot' }[b.t]);
+  const zeilTekst = (s, i) => { const b = s.boten[i]; return b.t !== 'zeil' ? (b.t === 'spier' ? 'wordt geroeid' : 'vaart op de motor') : 'zeil over ' + (zeilkant(b.h, s.wind) < 0 ? 'bakboord' : 'stuurboord'); };
+  root.Quiz = { soort, zeilTekst, hoofd, NAAM, maak, ronde, oordeel, ontmoeting, volgtWal, soortregel, speel, artikel, uitleg, manTekst, zeilpunt, zeilkant, twa, norm, dir, rng, naam, wie, manoeuvre, kruis, loefhoogte, dwars, peiling, HOLD, DT, BANK, VIEW, FREE, MIX };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

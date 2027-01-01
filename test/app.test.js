@@ -63,6 +63,17 @@ const stap = (n) => console.log('ok  ' + n);
     const g1 = await w.evaluate(() => [gespeeld.length, gespeeld[0].currentTime > 2, gespeeld[0].error]); assert.deepEqual(g1, [1, true, null]);
     await w.click('.al-knop'); assert.equal(await w.locator('.al').count(), 0); assert.equal(await w.textContent('#oordeel'), 'Niet goed'); assert.equal(await w.evaluate(() => document.activeElement.id), 'verder'); stap('fout antwoord geeft alarm met geluid');
 
+    // Gevorderd: een hele ronde Grote vaart, elke regel en elke tekenquiz openen, en de score met een fout erin.
+    const speel = async fout => { const n = await w.evaluate(() => quiz.st.ronde.length);
+      for (let i = 0; i < n; i++) { const mis = i === fout;
+        await w.evaluate(mis => { const s = quiz.scene, goed = s.opties ? s.goed : s.wijkt, k = mis ? (goed + 1) % 2 : goed; if (s.opties) document.querySelectorAll('#opties button')[k].click(); else if (k === 2) document.getElementById('allebei').click(); else document.querySelectorAll('#doek .boot')[k].onclick(); }, mis);
+        if (mis) { await p.waitForTimeout(950); await w.click('.al-knop'); } assert.equal(await w.textContent('#oordeel'), mis ? 'Niet goed' : 'Goed gezien'); await w.click('#verder'); }
+      assert.equal(await w.textContent('#score'), `${fout === undefined ? n : n - 1} van ${n} goed`); assert.equal(await w.locator('#fouten article').count(), fout === undefined ? 0 : 1); };
+    await w.click('#stop'); await shot('8-start'); await w.click('#niveaus [data-n="4"]'); await w.waitForTimeout(3000); await shot('8-vaart'); await speel(2); await shot('8-score'); await w.click('#thuis');
+    await w.click('#meer'); await shot('8-kiezer'); const keuzes = await w.evaluate(() => [...document.querySelectorAll('[data-k]')].map(b => b.dataset.k)); assert.equal(keuzes.length, 18);
+    for (const k of keuzes) { await w.click(`[data-k="${k}"]`); await shot('8-' + k); await speel(k[0] === 't' ? 1 : undefined); await w.click('#ander'); assert.match(await w.textContent(`[data-k="${k}"] em`), /^Beste/); }
+    await w.click('#terug'); await w.click('#niveaus [data-n="1"]'); stap('Grote vaart, oefenen per regel en zes tekenquizzen');
+
     // Zeven verstopte foto's, elk op een eigen plek.
     await p.evaluate(() => { window.gespeeld = 0; const P = Audio.prototype.play; Audio.prototype.play = function () { gespeeld++; return P.call(this); }; });
     const ei = async n => { await p.waitForSelector('.ei'); await p.waitForTimeout(1300); assert.ok(await p.evaluate(n => { const i = document.querySelector('.ei img'); return i.src.endsWith(`ei/e${n}.jpg`) && i.naturalWidth > 0; }, n), 'foto ' + n); await shot('ei-' + n); await p.click('.ei button'); assert.equal(await p.locator('.ei').count(), 0); };
