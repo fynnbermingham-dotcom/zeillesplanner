@@ -1,0 +1,28 @@
+name: Waterstanden ophalen
+on:
+  schedule:
+    - cron: '7,27,47 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['water/**', '.github/workflows/water.yml']
+permissions:
+  contents: write
+concurrency:
+  group: water
+jobs:
+  haal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir uit && node water/haal.mjs uit/water.json
+      # Aparte tak met steeds één commit, zodat de app niet bij elke meting opnieuw gepubliceerd wordt.
+      - run: |
+          cd uit
+          git init -q -b waterdata
+          git add water.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m 'Waterstanden'
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$T" | base64 -w0)" push -q -f "https://github.com/$GITHUB_REPOSITORY" waterdata
+        env:
+          T: ${{ github.token }}
