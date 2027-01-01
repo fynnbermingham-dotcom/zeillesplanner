@@ -3,7 +3,7 @@
 {
 'use strict';
 const $ = s => document.querySelector(s), PRE = 'ezb:';
-const APPS = { voortgang: 'Voortgang', plan: 'Lesplan', boten: 'Boten', wijkt: 'Wie wijkt', trim: 'Zeiltrim' };
+const APPS = { voortgang: 'Voortgang', plan: 'Lesplan', boten: 'Boten', wijkt: 'Wie wijkt', trim: 'Zeiltrim', water: 'Water' };
 const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } } };
 
 /* Eerste keer: neem mee wat er in de vier losse apps op ditzelfde adres stond. Die blijven zelf ongemoeid. */
@@ -35,7 +35,7 @@ addEventListener('hashchange', () => toon(location.hash.slice(1)));
 
 /* ---------- back-up van alles ---------- */
 const menu = $('#menu'), zeg = t => { $('#melding').textContent = t; };
-const sleutels = () => { const l = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(PRE) && !k.endsWith('-kapot') && ![PRE + 'begonnen', PRE + 'open', PRE + 'backup'].includes(k)) l.push(k); } return l.sort(); };
+const sleutels = () => { const l = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(PRE) && !k.endsWith('-kapot') && ![PRE + 'begonnen', PRE + 'open', PRE + 'backup', PRE + 'water'].includes(k)) l.push(k); } return l.sort(); };
 const datum = d => new Date(d).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
 $('#logo').onclick = () => {
   const b = ls.get(PRE + 'backup'); $('#laatst').textContent = b ? `Laatste back-up: ${datum(+b)}.` : 'Je hebt nog geen back-up gemaakt.';

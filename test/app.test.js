@@ -4,20 +4,22 @@ let pw; try { pw = require('playwright'); } catch { pw = require(require('child_
 const DIST = path.join(__dirname, '../dist'), UIT = process.argv[2], TYPE = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
 const server = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(DIST, p);
   if (!f.startsWith(DIST) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPE[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+const WATER = 'https://raw.githubusercontent.com/fynnbermingham-dotcom/zeillesplanner/waterdata/water.json', K = Math.floor(Date.now() / 6e5) * 600, reeks = (a, b, f) => { const r = []; for (let t = a; t <= b; t += 600) r.push([K + t, Math.round(f(t))]); return r; }, golf = t => 90 + 30 * Math.sin(t / 7000);
+const waterdata = JSON.stringify({ gemaakt: K, punten: [['hank.bergschemaas', 'Keizersveer', 1], ['moerdijk', 'Moerdijk', 1], ['werkendam.nieuwemerwede', 'Werkendam, Nieuwe Merwede', 1], ['werkendam.kleinezalm', 'Kleine Zalm'], ['werkendam.vogelenzang', 'Vogelenzang'], ['werkendam.steurgat', 'Steurgat']].map(([code, naam, v]) => ({ code, naam, gemeten: reeks(-36000, 0, golf), verwacht: v ? reeks(-3600, 86400, golf) : [], getij: v ? reeks(-36000, 86400, t => golf(t) - 20) : [] })), stroom: { richting: [[K, 250]], snelheid: [[K, .5]] } });
 const stap = (n) => console.log('ok  ' + n);
 (async () => {
   await new Promise(r => server.listen(0, r)); const URL_ = `http://localhost:${server.address().port}/`;
   const b = await pw.chromium.launch({ channel: 'chrome' }).catch(() => pw.chromium.launch());
   const fouten = [], opties = { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1.5, acceptDownloads: true };
-  const ctx = async (o = {}) => { const c = await b.newContext({ ...opties, ...o }); c.setDefaultTimeout(8000); return c; };
-  const pagina = async c => { const p = await c.newPage(); p.on('pageerror', e => fouten.push(e.message)); p.on('requestfailed', r => fouten.push('mislukt: ' + r.url())); p.on('request', r => { if (!r.url().startsWith(URL_) && !/^(blob|data):/.test(r.url())) fouten.push('naar buiten: ' + r.url()); }); return p; };
+  const ctx = async (o = {}) => { const c = await b.newContext({ ...opties, ...o }); c.setDefaultTimeout(8000); await c.route(WATER, r => r.fulfill({ body: waterdata, headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json' })); return c; };
+  const pagina = async c => { const p = await c.newPage(); p.on('pageerror', e => fouten.push(e.message)); p.on('requestfailed', r => r.url() !== WATER && fouten.push('mislukt: ' + r.url())); p.on('request', r => { if (!r.url().startsWith(URL_) && !/^(blob|data):/.test(r.url()) && r.url() !== WATER) fouten.push('naar buiten: ' + r.url()); }); return p; };
   const c = await ctx(), p = await pagina(c);
   const F = k => p.frame({ url: new RegExp('/' + k + '/index.html') }), ga = async k => { await p.click(`[data-app=${k}]`); await p.waitForTimeout(500); };
   const shot = async n => { if (UIT) await p.screenshot({ path: path.join(UIT, n + '.png') }); };
   const V = () => p.evaluate(() => JSON.parse(localStorage['ezb:voortgang']));
   try {
     await p.goto(URL_); await F('voortgang').waitForSelector('nav a'); await p.waitForTimeout(600); await shot('1-voortgang');
-    for (const k of ['plan', 'boten', 'wijkt', 'trim']) { await ga(k); await shot('2-' + k); } stap('vijf onderdelen openen');
+    for (const k of ['plan', 'boten', 'wijkt', 'trim', 'water']) { await ga(k); await shot('2-' + k); } stap('zes onderdelen openen');
 
     await ga('boten'); let f = F('boten'); await f.click('nav [data-tab=groep]');
     const actief = (await V()).leerlingen.filter(l => l.actief);
@@ -77,6 +79,8 @@ const stap = (n) => console.log('ok  ' + n);
     const teken = () => z.evaluate(() => new Promise(r => { let n = 0; const P = CanvasRenderingContext2D.prototype, o = P.clearRect; P.clearRect = function (...a) { n++; return o.apply(this, a); }; setTimeout(() => { P.clearRect = o; r(n); }, 600); }));
     assert.ok(await teken() > 3); await ga('wijkt'); assert.equal(await teken(), 0); stap('Zeiltrim: opdracht oplossen, koersen, en rust als hij dicht is');
 
+    await ga('water'); const wa = F('water'); await wa.waitForSelector('.pt'); assert.equal(await wa.locator('.pt').count(), 6); assert.match(await wa.textContent('#info'), /Keizersveer.*90.*stijgt tot.*20 cm hoger.*richting zee, met 1,8 km/s);
+    await wa.click('[data-code="werkendam.kleinezalm"]'); assert.match(await wa.textContent('#info'), /Kleine Zalm.*stijgt\..*geen verwachting/s); stap('Water: standen, verwachting en stroming');
     await p.click('#logo'); await shot('9-menu'); const [d] = await Promise.all([p.waitForEvent('download'), p.click('#maak')]); const bu = await d.path();
     const voor = await V(); await p.click('#sluit'); await p.evaluate(() => { document.querySelectorAll('iframe').forEach(f => f.remove()); localStorage.clear(); }); await p.reload(); await p.waitForTimeout(600);
     await p.click('#logo'); await p.setInputFiles('#bestand', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"app":"x"}') }); await p.waitForFunction(() => /geen back-up/.test(document.querySelector('#melding').textContent));
@@ -84,7 +88,7 @@ const stap = (n) => console.log('ok  ' + n);
     assert.deepEqual((await V()).leerlingen, voor.leerlingen); assert.equal((await p.evaluate(() => JSON.parse(localStorage['ezb:boten']))).groep, groep); stap('back-up maken en terugzetten');
 
     await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(800); await p.reload(); await c.setOffline(true); await p.reload(); await p.waitForTimeout(500);
-    for (const [k, s] of [['voortgang', 'nav a'], ['plan', '#wind button'], ['boten', '.klein-boot'], ['wijkt', '#niveaus button'], ['trim', '#ctls input']]) { await ga(k); await F(k).waitForSelector(s); }
+    for (const [k, s] of [['voortgang', 'nav a'], ['plan', '#wind button'], ['boten', '.klein-boot'], ['wijkt', '#niveaus button'], ['trim', '#ctls input'], ['water', '.pt']]) { await ga(k); await F(k).waitForSelector(s); }
     assert.ok(await F('plan').evaluate(() => document.fonts.load('900 16px Rubik').then(x => x.length))); stap('werkt zonder internet');
     await c.close();
 
@@ -92,7 +96,7 @@ const stap = (n) => console.log('ok  ' + n);
     const c2 = await ctx({ viewport: { width: 320, height: 568 } }), q = await pagina(c2); await q.goto(URL_ + 'logo.png');
     await q.evaluate(o => { localStorage['zeilvoortgang:data:v1'] = o; localStorage['wiewijkt-best'] = '{"1":7}'; }, JSON.stringify({ ...voor, leerlingen: voor.leerlingen.slice(0, 2) }));
     await q.goto(URL_ + '#boten'); await q.waitForTimeout(900); assert.equal((await q.evaluate(() => JSON.parse(localStorage['ezb:voortgang']))).leerlingen.length, 2); assert.equal(await q.evaluate(() => localStorage['ezb:wijkt-best']), '{"1":7}'); stap('gegevens uit de losse apps gaan mee');
-    for (const k of ['voortgang', 'plan', 'boten', 'wijkt', 'trim']) { await q.click(`[data-app=${k}]`); await q.waitForTimeout(400); const fr = q.frame({ url: new RegExp('/' + k + '/') }); assert.ok(await fr.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), k + ' past niet op 320'); if (UIT) await q.screenshot({ path: path.join(UIT, 's-' + k + '.png') }); } stap('past op 320 pixels breed');
+    for (const k of ['voortgang', 'plan', 'boten', 'wijkt', 'trim', 'water']) { await q.click(`[data-app=${k}]`); await q.waitForTimeout(400); const fr = q.frame({ url: new RegExp('/' + k + '/') }); assert.ok(await fr.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), k + ' past niet op 320'); if (UIT) await q.screenshot({ path: path.join(UIT, 's-' + k + '.png') }); } stap('past op 320 pixels breed');
     await q.evaluate(() => { document.querySelectorAll('iframe').forEach(f => f.remove()); localStorage['ezb:voortgang'] = '{stuk'; }); await q.goto(URL_); await q.reload(); await q.waitForTimeout(700);
     assert.equal(await q.evaluate(() => localStorage['ezb:voortgang-kapot']), '{stuk'); await q.click('#logo'); assert.ok(await q.isVisible('#kapotknop')); stap('onleesbare gegevens blijven bewaard');
     const c3 = await ctx({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false }), g = await pagina(c3); await g.goto(URL_ + '#boten'); await g.waitForTimeout(900); if (UIT) { await g.screenshot({ path: path.join(UIT, 'd-boten.png') }); await g.click('[data-app=trim]'); await g.waitForTimeout(700); await g.screenshot({ path: path.join(UIT, 'd-trim.png') }); }
