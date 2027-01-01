@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Letters van een zeilnummer: smal en leesbaar van afstand. Lokaal, dus ook offline. */
+@font-face { font-family: 'Saira Semi Condensed'; font-weight: 400 500; font-display: swap; src: url('./fonts/saira-semi-condensed-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Saira Semi Condensed'; font-weight: 600; font-display: swap; src: url('./fonts/saira-semi-condensed-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Saira Semi Condensed'; font-weight: 700 900; font-display: swap; src: url('./fonts/saira-semi-condensed-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Saira Extra Condensed'; font-weight: 700 900; font-display: swap; src: url('./fonts/saira-extra-condensed-latin-800-normal.woff2') format('woff2'); }
+
+/* Ontwerptokens. RGB-kanalen zodat Tailwind er transparantie op kan zetten. */
+:root {
+  color-scheme: light;
+  --bg: 243 245 244;      /* zeildoek */
+  --surface: 255 255 255;
+  --sunk: 226 231 229;
+  --ink: 20 24 26;
+  --muted: 78 88 86;
+  --line: 195 202 199;
+  --zee: 20 24 26;        /* knoppen en keuzes: zwart als een zeilnummer */
+  --zee-ink: 255 255 255;
+  --kop: 255 196 0;       /* spinnakergeel: herkenbaar en leesbaar in de zon */
+  --kop-ink: 20 24 26;
+  --rand: 20 24 26;       /* harde lijn onder koppen en om knoppen */
+  --doek: 255 255 255;    /* zeil in de kop en in de lijst */
+  --accent: 0 84 166;     /* focus en eigen onderdelen; geen statuskleur */
+  --st0: 98 108 106;      /* nog niet geoefend */
+  --st1: 190 84 0;        /* in ontwikkeling */
+  --st2: 21 128 61;       /* beheerst */
+  --st3: 6 78 59;         /* zelfstandig */
+}
+html.donker {
+  color-scheme: dark;
+  --bg: 16 19 20;
+  --surface: 27 31 33;
+  --sunk: 40 46 48;
+  --ink: 240 243 242;
+  --muted: 164 174 171;
+  --line: 62 70 72;
+  --zee: 255 196 0;
+  --zee-ink: 20 24 26;
+  --kop: 27 31 33;
+  --kop-ink: 255 196 0;
+  --rand: 118 130 127;
+  --doek: 40 46 48;
+  --accent: 40 110 200;
+  --st0: 120 132 129;
+  --st1: 186 82 0;
+  --st2: 24 132 66;
+  --st3: 14 104 78;
+}
+
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+body {
+  @apply bg-bg text-ink antialiased;
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  overflow-x: clip;
+}
+* { min-width: 0; }
+button, a, input, select, textarea { touch-action: manipulation; }
+html.donker :focus-visible { outline-color: rgb(130 185 255); }
+:focus-visible { outline: 3px solid rgb(var(--accent)); outline-offset: 2px; }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+.kies-pijl {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808a87' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+
+/* Kopjes in de letter van een zeilnummer */
+.kopje { font-family: 'Saira Extra Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 26px; line-height: 1.1; }
+
+/* Schakelaar (checkbox) */
+.schakelaar {
+  appearance: none; width: 52px; height: 32px; border-radius: 999px; flex-shrink: 0;
+  background: rgb(var(--muted)); position: relative; transition: background .15s; cursor: pointer;
+}
+.schakelaar::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .3); transition: transform .15s;
+}
+.schakelaar:checked { background: rgb(var(--st2)); }
+.schakelaar:checked::after { transform: translateX(20px); }
+
+/* Verticale kolomkoppen in de groepsmatrix */
+.verticaal { writing-mode: vertical-rl; transform: rotate(180deg); text-align: left; max-height: 146px; }
+.matrix-scroll { -webkit-overflow-scrolling: touch; }
+
+@keyframes omhoog { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.animate-omhoog { animation: omhoog .22s cubic-bezier(.2,.8,.2,1); }
+.animate-fade { animation: fade .2s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-omhoog, .animate-fade { animation: none; }
+  * { transition: none !important; }
+}
+
+@media print {
+  :root, html.donker { --bg: 255 255 255; }
+  .no-print, nav { display: none !important; }
+  body { background: #fff !important; }
+}
+
+html.donker .text-red-600, html.donker .\!text-red-600 { color: rgb(248 113 113) !important; }

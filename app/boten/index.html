@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bootindeling</title>
+<meta name="theme-color" content="#bfe3f7">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav aria-label="Schermen">
+    <button data-tab="water">Water</button>
+    <button data-tab="groep">Groep</button>
+    <button data-tab="vloot">Vloot</button>
+    <button data-tab="lessen">Lessen</button>
+  </nav>
+<header>
+  <h1 id="titel">Bootindeling</h1>
+  <button id="undo" data-a="undo" class="plain" disabled>Ongedaan</button>
+</header>
+<div id="fout" role="alert" hidden></div>
+<main id="view"></main>
+<div id="onder">
+  <div id="actie"></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="sheet"><form method="dialog" id="sheetin"></form></dialog>
+<noscript>Zet JavaScript aan om Bootindeling te gebruiken.</noscript>
+<script src="../gedeeld.js"></script>
+<script src="engine.js"></script>
+<script src="data.js"></script>
+<script src="boten.js"></script>
+<script src="groep.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

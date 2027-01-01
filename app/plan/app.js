@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const vandaag=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const kopie=x=>JSON.parse(JSON.stringify(x));
-const ls={get(k,d){try{return JSON.parse(localStorage.getItem('zlp-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('zlp-'+k,JSON.stringify(v));return true}catch{return false}}};
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('ezb:plan-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ezb:plan-'+k,JSON.stringify(v));return true}catch{return false}}};
 
 // ---------- Opslag: direct op het toestel, daarna naar de database van deze pagina ----------
 const data=ls.get('data',{bibliotheek:{},plannen:{},instellingen:{}}); let vuil=ls.get('vuil',{}), db=null, dbStaat='laden', bezig=false;
@@ -90,7 +90,29 @@ $('invoer').addEventListener('input',e=>{
   vulDoelen();toonWind();bewaarConcept();
 });
 $('invoer').addEventListener('change',e=>{if(GETAL.includes(e.target.id))e.target.value=inp[e.target.id]});
+koppelGroep();
 $('invoer').onsubmit=e=>{e.preventDefault();cur=0;nieuwPlan(inp);$('instel').open=false;$('plan').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+// ---------- Groep uit Voortgang: aantal, niveau, boten en wat nog open staat ----------
+function toonOpen(){
+  const g=Gedeeld.groep($('groep').value),l=g?Gedeeld.openEisen(g.leerlingen).slice(0,5):[];
+  $('groepopen').innerHTML=!l.length?'':`<p style="margin:10px 0 6px">Dit staat bij deze groep nog het meest open. Tik om er een les van te maken.</p><div class="rij">${l.map(x=>`<button type="button" data-eis="${x.eis}">${esc(EISEN[x.eis])} (${x.n} van ${g.leerlingen.length})</button>`).join('')}</div>`;
+}
+function toonGroepen(){
+  const gs=Gedeeld.groepen(),was=$('groep').value||inp.groep||'';$('groepvak').hidden=!gs.length;
+  $('groep').innerHTML='<option value="">Zelf invullen</option>'+gs.map(g=>`<option value="${esc(g.id)}">${esc(g.naam)} (${g.leerlingen.length})</option>`).join('');
+  $('groep').value=gs.some(g=>g.id===was)?was:'';toonOpen();
+}
+function koppelGroep(){
+  toonGroepen();
+  $('groep').onchange=()=>{const g=Gedeeld.groep($('groep').value);inp.groep=g?g.id:'';
+    if(g){Object.assign(inp,Gedeeld.lesInvoer(g.leerlingen,inst().cap.kiel));inp.plek=inp.boten.join()==='K'?'kiel':inp.plek==='kiel'||(inp.plek==='pico'&&!inp.boten.includes('P'))?'volgboot':inp.plek;vulInvoer()}
+    toonOpen();bewaarConcept()};
+  $('groepopen').onclick=e=>{const b=e.target.closest('[data-eis]');if(!b)return;const k=b.dataset.eis;inp.doel=k;
+    if(k.startsWith('t_')){inp.duur=30;inp.start='19:30';inp.spel=false}else if(inp.duur<60){inp.duur=180;inp.start='09:30';inp.spel=false}
+    vulInvoer();if(inp.doel!==k){toast('Dit onderdeel hoort niet bij elk niveau in deze groep. Kies één niveau.');return}
+    cur=0;nieuwPlan(inp);toonWind();$('instel').open=false;$('plan').scrollIntoView()};
+  addEventListener('storage',e=>{if(e.key===Gedeeld.SLEUTEL)toonGroepen()});
+}
 function onthoud(){if(plan){terugStapel.push(kopie(plan));if(terugStapel.length>20)terugStapel.shift()}}
 function nieuwPlan(i,extra){onthoud();plan=maakPlan({...i,...extra},inst(),lib());plan.naam='';toonPlan()}
 

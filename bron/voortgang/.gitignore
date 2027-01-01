@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-single/
+*.log
+.DS_Store
+# Back-ups en exports bevatten leerlinggegevens: nooit in git
+bakstag-backup*
+leerlingen-overzicht*
+voortgang-*
+lesnotities*

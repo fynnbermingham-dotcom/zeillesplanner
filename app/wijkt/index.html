@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Wie wijkt?</title>
+<meta name="description" content="Voorrangsquiz voor beginnende zeilers op basis van het Binnenvaartpolitiereglement (BPR). Je ziet twee varende boten van boven met een windpijl, tikt op de boot die moet wijken en ziet daarna de juiste manoeuvre met uitleg en artikel. Drie niveaus en een overzicht van fouten. Getekend als een zomerse reisposter met een lage zon. Ook te vinden als vaarregels quiz, zeilquiz of right-of-way quiz.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c4350">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffb65c'/%3E%3Cpath d='M15 4v18H4Z' fill='%23fff6e2'/%3E%3Cpath d='M17 8l9 14h-9Z' fill='%23c93f2b'/%3E%3Cpath d='M4 24h24l-4 5H8Z' fill='%230c4350'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Josefin Sans";font-weight:500;font-display:swap;src:url(../fonts/josefin-sans-latin-500-normal.woff2)}
+@font-face{font-family:"Josefin Sans";font-weight:700;font-display:swap;src:url(../fonts/josefin-sans-latin-700-normal.woff2)}
+:root{--diep:#0c4350;--water:#127686;--zand:#ffe9c4;--zon:#ffb65c;--licht:#ffd9a0;--rood:#c93f2b;--kop:#b8341f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--zand);color:var(--diep);font:500 18px/1.36 "Josefin Sans","Century Gothic",Futura,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul{margin:0}h1,h2{font-weight:700;font-size:34px;line-height:1;color:var(--kop);text-wrap:balance}h3{font-size:21px;line-height:1.15}
+button{font:inherit;font-weight:700;color:inherit;border:0;border-radius:0;cursor:pointer;min-height:48px;padding:12px 18px 8px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--diep);outline-offset:2px}h1:focus,h2:focus{outline:none}
+a{color:inherit}
+[hidden]{display:none!important}
+.pri{background:var(--rood);color:#fff;font-size:20px}.pri:hover{background:#ad3220}
+.sec{background:none;box-shadow:inset 0 0 0 2px var(--diep)}.sec:hover{background:var(--licht)}
+#affiche{position:relative;min-height:max(100svh,600px);display:flex;flex-direction:column;overflow:hidden;background:var(--water)}
+#affiche>svg{position:absolute;inset:0;width:100%;height:100%}
+#affiche>div{position:relative;flex:1;display:flex;flex-direction:column;padding:26px 20px 24px}
+#affiche h1{font-size:clamp(60px,18vw,84px);line-height:.9;color:var(--diep)}
+.niv{margin-top:auto;display:grid;gap:9px}.niv button{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:0 12px;padding:13px 18px 9px;min-height:62px;background:var(--diep);color:var(--zand)}
+.niv button:nth-child(2){background:var(--rood);color:#fff}.niv button:nth-child(3){background:var(--licht);color:var(--diep)}
+.niv button:hover{filter:brightness(1.12)}.niv button:focus-visible{outline-color:#fff}.niv b{font-size:22px;line-height:1.1}.niv small{font-size:16px;grid-column:1;line-height:1.2}.niv em{font-style:normal;font-size:16px;grid-column:2;grid-row:1/3}
+#spel{display:grid}#kopbak{background:var(--diep);color:var(--zand);padding-bottom:11px}
+#kop{display:flex;align-items:center;padding:0 6px 0 18px;font-weight:700}#kop span{flex:1;padding-top:4px}
+#kop button{background:none;min-height:44px;padding:12px;text-decoration:underline;text-underline-offset:4px}#kop button:focus-visible{outline-color:var(--zon)}
+#balk{display:flex;gap:6px;padding:0 18px}#balk i{width:18px;height:18px;border-radius:50%;border:2px solid #ffb65c80}
+#balk i.nu{border-color:#fff;background:#ffffff30}#balk i.g{background:var(--zon);border-color:var(--zon)}#balk i.f{border-color:#ff8a70;background:linear-gradient(45deg,transparent 42%,#ff8a70 43% 57%,transparent 58%)}
+#doek{background:var(--water);display:block;width:100%;aspect-ratio:1;max-height:58vh;touch-action:manipulation;user-select:none}
+#paneel{padding:20px 18px 0;display:grid;align-content:start}
+#vragen,#antwoord{display:grid;gap:8px}#vragen{padding-bottom:20px}
+.klein{font-size:17px}.art{font-weight:700;font-size:17px}
+#antwoord .rij{position:sticky;bottom:0;background:var(--zand);padding:8px 0 14px}
+.rij{display:flex;flex-wrap:wrap;gap:10px}.rij .pri{flex:1 1 150px}
+section.band{padding:44px max(18px,calc(50vw - 540px)) 44px}
+#regels{background:var(--diep);color:var(--zand)}#regels h2{color:var(--zon);margin-bottom:12px}
+#regels ol{list-style:none;padding:0;margin:20px 0 0}
+#regels li{padding:15px 0 12px;border-top:2px solid #ffb65c70;display:grid;gap:3px}#regels li b{font-size:22px;line-height:1.1;color:#fff}
+#regels p{max-width:62ch}
+#twijfel{background:var(--licht)}#twijfel ul{padding-left:20px;display:grid;gap:11px;max-width:68ch;margin-top:16px}
+#uitslag{position:relative;background:var(--zon);overflow:hidden}#uitslag svg{display:block;overflow:visible;width:100%;height:clamp(230px,40vh,340px)}
+#uitslag div{position:absolute;left:0;right:0;top:0;padding:26px max(18px,calc(50vw - 540px))}#uitslag h1{font-size:clamp(46px,13vw,72px);color:var(--diep)}#uitslag p{max-width:24em}
+#eind .in{padding:24px max(18px,calc(50vw - 540px)) 48px;display:grid;gap:28px}
+.fouten{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+.fouten article{background:#fff6e2;display:grid;align-content:start}
+.fouten svg{width:100%;aspect-ratio:1;background:var(--water);display:block}
+.fouten div{padding:18px 16px;display:grid;gap:8px}
+#lijst{padding:0;list-style:none}#lijst li{display:grid;grid-template-columns:52px 1fr;gap:1px 10px;padding:12px 0 8px;border-top:2px solid #0c435040}#lijst span{grid-column:2;font-size:17px}
+#lijst b.f{color:var(--kop)}
+.boot{cursor:pointer;outline:none}.boot:focus-visible .hit{stroke:#fff;stroke-width:.9}.vast .boot{cursor:default}
+@media(hover:hover){.vraagt .boot:hover .hit{stroke:#ffe9c4;stroke-width:.5}}
+svg text{font-family:"Josefin Sans",Futura,sans-serif;font-weight:700}.wind,.schaduw{pointer-events:none}
+@media(max-width:679px) and (max-height:760px){.klaar #doek{max-height:42vh}.klaar #paneel{padding-top:14px}}
+@media(min-width:680px){
+ .niv button:nth-child(3){background:var(--zon)}
+ #affiche{display:grid;grid-template-columns:1.1fr 1fr;min-height:min(100vh,820px);background:var(--licht)}#affiche>svg{position:static;height:0;min-height:100%}#affiche>div{padding:48px 44px}
+ #spel{grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr);grid-template-rows:auto 1fr;min-height:min(100vh,760px)}
+ #kopbak{grid-column:1/-1}#doek{max-height:none;align-self:center}#paneel{padding:28px 32px 0;align-content:center}
+ #regels li{grid-template-columns:260px 1fr 230px;gap:18px}
+}
+@media(min-width:1100px){#doek{max-height:min(100vh - 82px,760px)}}
+</style>
+</head>
+<body>
+<main>
+<div id="affiche">
+  <svg viewBox="0 0 344 664" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="344" height="664" fill="#ffb65c"/><path d="M0 0H344V210Q170 150 0 250Z" fill="#ffd28a"/><circle cx="196" cy="300" r="118" fill="#f0593a"/><path d="M0 366Q60 352 120 362T344 350V400H0Z" fill="#2f6f3a"/><path d="M36 360V318L31 312H47L42 318V360Z" fill="#174b33"/><path d="M39 314L16 296M39 314L62 296M39 314L20 336M39 314L60 334" stroke="#174b33" stroke-width="4"/><rect y="386" width="344" height="280" fill="#127686"/><path d="M0 386H344V430Q180 410 0 470Z" fill="#1c8f97"/><path d="M112 474h52M178 474h26M150 490h84M96 508h40M190 512h70M120 530h64M210 548h44M84 556h52M156 574h90M108 596h38M196 606h60M130 628h74M222 642h34" stroke="#ffca7d" stroke-width="4" stroke-linecap="round"/>
+<g transform="translate(0 -14)"><path d="M176 440L120 520H262Z" fill="#0c4350" opacity=".45"/><path d="M206 176V404L96 398Q176 318 206 176Z" fill="#fff6e2"/><path d="M206 176V404L160 401Q198 300 206 176Z" fill="#e6cfa3"/><path d="M214 204Q262 300 282 392L214 400Z" fill="#c93f2b"/><path d="M214 204Q234 300 238 397L214 400Z" fill="#96291a"/><rect x="207" y="166" width="5" height="250" fill="#5c2412"/><path d="M84 410H300Q284 452 250 456H122Q94 446 84 410Z" fill="#fff6e2"/><path d="M96 432H292Q278 454 250 456H122Q104 450 96 432Z" fill="#c93f2b"/></g></svg>
+  <div><h1>Wie<br>wijkt?</h1><div class="niv" id="niveaus"></div></div>
+</div>
+<div id="spel" hidden>
+  <div id="kopbak"><div id="kop"><span id="stand"></span><button id="stop">Stoppen</button></div><div id="balk" aria-hidden="true"></div></div>
+  <svg id="doek" viewBox="-50 -50 100 100" role="group" aria-label="Twee varende boten van boven gezien"></svg>
+  <div id="paneel">
+    <div id="vragen" hidden>
+      <h2 id="vraag" tabindex="-1">Welke boot moet wijken?</h2>
+      <p id="feit"></p>
+    </div>
+    <div id="antwoord" hidden aria-live="polite">
+      <h2 id="oordeel"></h2>
+      <p id="uitleg"></p>
+      <p id="artikel" class="art"></p>
+      <p id="man" class="klein"></p>
+      <div class="rij"><button class="pri" id="verder">Volgende</button><button class="sec" id="nog">Nog eens</button></div>
+    </div>
+  </div>
+</div>
+<div id="info">
+<section class="band" id="regels">
+  <h2>De regels in volgorde</h2>
+  <p>Tik in de quiz op de boot die moet wijken. Stuurboord is rechts en bakboord is links, als je in de boot naar voren kijkt.</p>
+  <p style="margin-top:8px">Beide boten zijn korter dan 20 meter en varen al. Er is geen haven, zijwater of veerpont in de buurt. Kijk van boven naar beneden: de eerste regel die past, beslist.</p>
+  <ol id="regellijst"></ol>
+  <p class="klein" style="margin-top:16px">Tekst van het <a href="https://wetten.overheid.nl/BWBR0003628/2026-06-17">Binnenvaartpolitiereglement</a>, versie van 17 juni 2026, gelezen via <a href="https://maxius.nl/binnenvaartpolitiereglement/artikel6.17">maxius.nl</a>. Dit zijn geen wedstrijdregels.</p>
+</section>
+<section class="band" id="twijfel">
+  <h2>Hier zijn we niet zeker van</h2>
+  <ul>
+    <li><b>Oplopen.</b> Het BPR zegt niet letterlijk dat de oploper voorrang verleent. Artikel 6.09 zegt dat voorbijlopen alleen mag als dat zonder gevaar kan, en dat de opgelopen boot zo nodig meewerkt. De quiz leest dat als: de oploper blijft vrij. Dat oplopen bovenaan staat, is ook onze lezing: 6.01 noemt oplopen apart van kruisen.</li>
+    <li><b>Zeil over stuurboord.</b> Het BPR schrijft ‘over stuurboordsboeg’, en we vonden daar geen definitie van. De quiz volgt de uitleg van Varen doe je samen: zeil aan stuurboord wijkt voor zeil aan bakboord. Sommige websites schrijven het andersom.</li>
+    <li><b>Stuurboordzijde volgen.</b> Het BPR noemt geen afstand tot de oever. In de quiz vaart de boot altijd dicht langs de oever aan de eigen rechterhand.</li>
+    <li><b>Onduidelijke zeilstand.</b> Kan een boot aan lij met het zeil over stuurboord niet zien hoe de boot aan loef het zeil heeft, dan wijkt de boot aan lij (6.17 lid 6 onder c). Hier zijn de zeilen altijd zichtbaar, dus die vraag komt niet voor.</li>
+    <li><b>De manoeuvre.</b> Het BPR schrijft voor dat je op tijd uitwijkt en niet voor de ander langs gaat (6.03 lid 4). Welke kant je op stuurt, is meestal eigen keuze. Oplopen gebeurt in beginsel aan bakboord, maar aan stuurboord mag ook als er ruimte is (6.10 lid 1). Je ziet steeds één goede oplossing.</li>
+    <li><b>Laatste wijziging.</b> We konden niet nalezen wat er op 17 juni 2026 precies is veranderd.</li>
+  </ul>
+</section>
+</div>
+<div id="eind" hidden>
+  <div id="uitslag"><svg id="opkomst" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg><div><h1 id="score" tabindex="-1"></h1><p id="scoretekst"></p></div></div>
+  <div class="in">
+  <div class="rij" id="eindknoppen"></div>
+  <div id="foutblok"><h2 style="margin-bottom:14px">Je fouten</h2><div class="fouten" id="fouten"></div></div>
+  <div><h2 style="margin-bottom:12px">Alle vragen met het artikel</h2><ol id="lijst"></ol></div>
+  </div>
+</div>
+</main>
+<script src="engine.js"></script>
+<script>
+{
+const Q = globalThis.Quiz, $ = id => document.getElementById(id), KLEUR = ['#d8432c', '#fff6e2'];
+const STIL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NIV = { 1: ['Dagtocht', 'Makkelijk, met hulp'], 2: ['Zeilweek', 'Wind uit alle hoeken'], 3: ['Oversteek', 'Lastig, met valkuilen'] };
+const TYPE = { boeg: 'Zeil aan verschillende kanten', loef: 'Loef en lij', motor: 'Zeil en motor', wal: 'Stuurboordzijde volgen', oplopen: 'Oplopen' };
+const REGELS = [['Oplopen', 'De boot die van achteren nadert en inhaalt, blijft vrij.', '6.01, 6.09 lid 1, 6.10'],
+  ['Stuurboordzijde volgen', 'Wie de stuurboordzijde van het vaarwater (de oever aan je rechterhand) niet volgt, wijkt voor wie dat wel doet. Ook een zeilboot voor een motorboot.', '6.17 lid 2'],
+  ['Zeil en motor', 'De motorboot wijkt voor de zeilboot. Zeil je met de motor aan, dan ben je een motorboot.', '6.17 lid 9, 1.01'],
+  ['Zeil aan verschillende kanten', 'Zeil over stuurboord (rechts) wijkt voor zeil over bakboord (links).', '6.17 lid 6 onder a'],
+  ['Zeil aan dezelfde kant', 'De boot aan loef, de kant waar de wind vandaan komt, wijkt voor de boot aan lij.', '6.17 lid 6 onder b']];
+$('regellijst').innerHTML = REGELS.map(r => `<li><b>${r[0]}</b><span>${r[1]}</span><span class="klein">BPR art. ${r[2]}</span></li>`).join('');
+
+/* De zon komt hoger naarmate je meer goed hebt */
+const opkomst = deel => `<path d="M-1500-400H1900V20Q200 10-1500 230Z" fill="#ffd28a"/><circle cx="290" cy="${(250 - deel * 130).toFixed(0)}" r="62" fill="#f0593a"/><path d="M-1500 176H0Q70 172 140 182T400 170H1900V200H-1500Z" fill="#2f6f3a"/><rect x="-1500" y="194" width="3400" height="80" fill="#127686"/><path d="M-1500 194H1900V204Q200 206-1500 250Z" fill="#1c8f97"/><path d="M250 206h70M270 217h46M236 228h96M280 239h60M60 222h40M110 240h58" stroke="#ffca7d" stroke-width="3.4" stroke-linecap="round"/><path d="M84 196V118Q66 160 50 190Z" fill="#fff6e2"/><path d="M88 128Q108 164 112 190L88 192Z" fill="#c93f2b"/><path d="M44 199H122Q114 214 100 215H62Q48 212 44 199Z" fill="#fff6e2"/>`;
+
+/* Tekenen. De zeilstand komt uit engine.js, dus uit dezelfde wind en koers als het antwoord. */
+function zeil(h, wind) {
+  const [ex, ey] = Q.zeilpunt(h, wind), lij = Q.dir(wind + 180 - h), lx = lij[0], ly = -lij[1];
+  let nx = -(ey + 1), ny = ex; if (nx * lx + ny * ly < 0) { nx = -nx; ny = -ny; }
+  const L = Math.hypot(nx, ny), k = 3 / L, s = Math.sign(ex), mx = ex / 2, my = (ey - 1) / 2, f = v => v.toFixed(2);
+  return `<path class="fok" d="M0-7.4Q${s * 4.2}-5 ${s * 3.6}-.6Q${s * 1.1}-3.2 0-7.4Z" fill="#ffb65c" stroke="#5c2412" stroke-width=".25"/>
+  <path class="groot" d="M0-1Q${f(mx + nx * k)} ${f(my + ny * k)} ${f(ex)} ${f(ey)}Z" fill="#ffb65c" stroke="#5c2412" stroke-width=".25"/>
+  <path d="M0-1L${f(ex)} ${f(ey)}" stroke="#5c2412" stroke-width=".75" stroke-linecap="round"/><circle cy="-1" r=".65" fill="#5c2412"/>`;
+}
+const VORM = { zeil: 'M0-7.2C2.8-4.4 3.2-.8 2.9 2.5L2.1 6.7H-2.1L-2.9 2.5C-3.2-.8-2.8-4.4 0-7.2Z', motor: 'M0-7C2.8-5 3.4-2 3.4 1V6.5H-3.4V1C-3.4-2-2.8-5 0-7Z' };
+const romp = (t, k) => t === 'zeil'
+  ? `<path d="${VORM.zeil}" fill="${k}"/><path d="M0-7.2C2.8-4.4 3.2-.8 2.9 2.5L2.1 6.7H0Z" fill="#0c4350" opacity=".22"/><path d="M-1.5 1.8H1.5V5.2H-1.5Z" fill="#8a4b22"/>`
+  : `<path d="${VORM.motor}" fill="${k}"/><path d="M0-7C2.8-5 3.4-2 3.4 1V6.5H0Z" fill="#0c4350" opacity=".22"/><path d="M-2.2-1.9Q0-3.8 2.2-1.9V3.2H-2.2Z" fill="#ffd9a0"/><path d="M-1.7-1.5Q0-2.9 1.7-1.5L1.4-.2H-1.4Z" fill="#0c4350"/><rect x="-.9" y="6.2" width="1.8" height="2" fill="#0c4350"/>`;
+const hek = t => t === 'motor' ? 'M-2.4 7L-6 17M2.4 7L6 17M-.8 9L-1.4 15M.8 9L1.4 15' : 'M-1.8 7L-4.2 15M1.8 7L4.2 15';
+
+function toneel(svg, s) {
+  // windpijl in de hoek waar geen boot komt
+  let hoek = [-38, -37], best = -1;
+  for (const c of [[-38, -37], [38, -37], [38, 37], [-38, 37]]) {
+    let m = 1e9; for (let i = 0; i < s.frames.length; i += 6) for (const b of s.frames[i]) m = Math.min(m, Math.hypot(b.x - c[0], -b.y - c[1]));
+    if (m > best + 1) { best = m; hoek = c; }
+  }
+  let streep = ''; const r = Q.rng(11), rr = (a, b) => a + r() * (b - a), T = Q.BANK;
+  for (let i = 0; i < 52; i++) streep += `M${rr(-85, 80).toFixed(1)} ${rr(-50, 50).toFixed(1)}h${rr(3, 11).toFixed(1)}`;
+  // oever aan beide kanten, met bomen; k draait de tweede oever 180 graden, de schaduwen vallen altijd naar rechtsonder
+  const kant = k => { let b = '', sch = ''; for (let y = -88; y < 90; y += 9) { const t = `<g transform="translate(${rr(39, 52).toFixed(1)} ${y}) rotate(${-s.as - k})">`; sch += t + '<path d="M0 0L7 4" stroke="#17502f" stroke-width="8" stroke-linecap="round"/></g>'; b += t + `<circle r="4.6" fill="#4d8f3c"/><path d="M-4.6 0A4.6 4.6 0 0 1 4.6 0Z" fill="#8fbf4d" transform="rotate(-40)"/></g>`; } return `<g transform="rotate(${k})"><rect x="${T}" y="-120" width="90" height="240" fill="#2f6f3a"/><rect x="${T}" y="-120" width="3" height="240" fill="#ffd9a0"/>${sch}${b}</g>`; };
+  const oever = s.as === null ? '' : `<g class="oever" transform="rotate(${s.as})">${kant(0)}${kant(180)}</g>`;
+  svg.innerHTML = `<path d="M-90-50H90V-52L-90 32Z" fill="#1c8f97"/><path d="M-90-50H20L-90 11Z" fill="#45ada6"/><path d="${streep}" stroke="#ffca7d" stroke-width=".8" stroke-linecap="round" opacity=".7"/>${oever}
+   <path class="koers" fill="none" stroke="#ffe9c4" stroke-width=".6" stroke-dasharray="1.6 1.6"/><path class="spoor" fill="none" stroke="#ffe9c4" stroke-width="1.1" stroke-dasharray="2.6 2" stroke-linecap="round"/>
+   <g class="wind"><g transform="translate(${hoek})"><circle r="10" fill="#ffb65c"/><g transform="rotate(${s.wind + 180})"><path d="M0-8L5-1.6H1.9V7H-1.9V-1.6H-5Z" fill="#b8341f"/></g></g><text x="${hoek[0]}" y="${hoek[1] + (hoek[1] < 0 ? 16.4 : -12)}" text-anchor="middle" font-size="6.4" fill="#ffe9c4" stroke="#0c4350" stroke-width="1.2" paint-order="stroke">wind</text></g>` +
+   s.boten.map((b, i) => `<g class="boot" data-i="${i}"><circle class="hit" r="8" fill="transparent"/><g class="schaduw" transform="translate(5 3)"><g class="draai"><path transform="scale(1.2)" d="${VORM[b.t]}" fill="#08404c" opacity=".55"/></g></g><g class="lijf draai"><g transform="scale(1.2)"><path d="${hek(b.t)}" stroke="#ffe9c4" stroke-width=".7" opacity=".75" fill="none"/>${romp(b.t, KLEUR[i])}<g class="zeil"></g></g></g></g>`).join('') + '<text class="merk" text-anchor="middle" font-size="6.4" fill="#fff" stroke="#0c4350" stroke-width="1.6" paint-order="stroke"></text>';
+  const B = [...svg.querySelectorAll('.boot')], merk = svg.querySelector('.merk'), koers = svg.querySelector('.koers'), spoor = svg.querySelector('.spoor');
+  const n = Math.round(Q.HOLD / Q.DT);
+  return {
+    B,
+    zet(t, open) {
+      const i = Math.min(s.frames.length - 1, Math.max(0, Math.round(t / Q.DT))), f = s.frames[i];
+      f.forEach((b, j) => {
+        B[j].setAttribute('transform', `translate(${b.x.toFixed(2)} ${(-b.y).toFixed(2)})`);
+        B[j].querySelectorAll('.draai').forEach(q => q.setAttribute('transform', `rotate(${b.h.toFixed(1)})`));
+        if (s.boten[j].t === 'zeil') B[j].querySelector('.zeil').innerHTML = zeil(b.h, s.wind);
+      });
+      koers.setAttribute('d', open ? '' : f.map(b => { const d = Q.dir(b.h); return `M${b.x + d[0] * 9} ${-b.y - d[1] * 9}l${d[0] * 13} ${-d[1] * 13}`; }).join(''));
+      const g = f[s.wijkt];
+      if (open) {
+        merk.textContent = 'wijkt'; const o = f[1 - s.wijkt], ax = g.x - o.x, ay = o.y - g.y, al = Math.hypot(ax, ay) || 1;   // label aan de kant waar de andere boot niet is
+        merk.setAttribute('x', Math.max(-41, Math.min(41, g.x + ax / al * 14)).toFixed(1)); merk.setAttribute('y', Math.max(-43, Math.min(47, -g.y + ay / al * 12 + 2)).toFixed(1));
+        let d = ''; for (let k = n; k <= i; k += 5) d += (d ? 'L' : 'M') + s.frames[k][s.wijkt].x.toFixed(1) + ' ' + (-s.frames[k][s.wijkt].y).toFixed(1);
+        spoor.setAttribute('d', d);
+      }
+    }
+  };
+}
+
+/* Afspelen */
+let raf = 0;
+function film(tn, van, tot, open, klaar, tempo = 1.7) {
+  cancelAnimationFrame(raf);
+  if (STIL) { film.t = tot(); tn.zet(tot(), open()); if (klaar) klaar(); return; }
+  let t = van, vorig = null;
+  const stap = nu => {
+    if (vorig !== null) t = Math.min(tot(), t + Math.min(.05, (nu - vorig) / 1000) * tempo); vorig = nu;
+    tn.zet(t, open()); film.t = t;
+    if (t >= tot() && open.stop()) { if (klaar) klaar(); return; }
+    raf = requestAnimationFrame(stap);
+  };
+  raf = requestAnimationFrame(stap);
+}
+const maakOpen = (o, stop) => { const f = () => o(); f.stop = stop; return f; };
+
+/* Toestand */
+let st = { v: 'start' }, scene = null, tn = null;
+const EIND = 15.5, best = () => { try { return JSON.parse(localStorage.getItem('ezb:wijkt-best') || '{}') || {}; } catch { return {}; } };
+const bewaar = () => window.claude?.hot?.snapshot?.(() => st);
+const nieuwZaad = () => Math.floor(Math.random() * 4294967296);
+
+function toon(v) {
+  st.v = v; $('affiche').hidden = v !== 'start'; $('spel').hidden = v === 'start' || v === 'eind'; $('eind').hidden = v !== 'eind'; $('info').hidden = v !== 'start';
+  $('vragen').hidden = v !== 'vraag'; $('antwoord').hidden = v !== 'antwoord';
+  $('spel').classList.toggle('klaar', v === 'antwoord'); $('doek').setAttribute('class', v === 'vraag' ? 'vraagt' : 'vast');
+}
+function start() {
+  cancelAnimationFrame(raf); toon('start'); const b = best();
+  $('niveaus').innerHTML = [1, 2, 3].map(n => `<button id="niv${n}" data-n="${n}"><b>${NIV[n][0]}</b><small>${NIV[n][1]}</small><em>${Number.isInteger(b[n]) ? 'Beste ' + b[n] + '/10' : '10 vragen'}</em></button>`).join('');
+  bewaar();
+}
+function speelRonde(niveau, ronde, oefen) { st = { v: 'vraag', niveau, ronde, oefen: !!oefen, i: 0, ant: [] }; vraag(); scrollTo(0, 0); }
+function balk() {
+  $('stand').textContent = `Vraag ${st.i + 1} van ${st.ronde.length}, ${st.ant.filter(a => a.goed).length} goed`;
+  $('balk').innerHTML = st.ronde.map((_, i) => `<i class="${st.ant[i] ? (st.ant[i].goed ? 'g' : 'f') : i === st.i ? 'nu' : ''}"></i>`).join('');
+}
+function vraag() {
+  const q = st.ronde[st.i]; scene = Q.maak(q.type, q.niveau, q.seed); tn = toneel($('doek'), scene); toon('vraag'); balk();
+  $('feit').textContent = q.niveau === 1 ? [0, 1].map(i => `${['Rood', 'Wit'][i]}: ${Q.zeilTekst(scene, i)}.`).join(' ') : scene.as === null ? 'Open water, geen oevers.' : 'Vaarwater met twee oevers.';
+  if (q.niveau === 1 && scene.as !== null) $('feit').textContent += ' Let ook op de oevers.';
+  tn.B.forEach((g, i) => {
+    g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0'); g.setAttribute('aria-label', `${Q.hoofd(Q.NAAM[i])} ${Q.soort(scene.boten[i])}, ${Q.zeilTekst(scene, i)}`);
+    g.onclick = () => kies(i); g.onkeydown = e => { if (e.repeat) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); kies(i); } };
+  });
+  film.t = 0; loop(0); bewaar();
+}
+function loop(van) {
+  const open = maakOpen(() => st.v === 'antwoord' && film.t >= Q.HOLD, () => true);
+  film(tn, van, () => (st.v === 'antwoord' ? EIND : Q.HOLD), open, null);
+}
+function kies(i) {
+  if (st.v !== 'vraag') return;
+  st.ant[st.i] = { keus: i, goed: i === scene.wijkt }; antwoord(true);
+}
+function antwoord(focus) {
+  const a = st.ant[st.i]; toon('antwoord'); balk();
+  $('oordeel').textContent = a.goed ? 'Goed gezien' : 'Niet goed';
+  $('uitleg').textContent = Q.uitleg(scene); $('man').textContent = scene.regel === 'oplopen' ? Q.manTekst(scene) : Q.manTekst(scene).slice(0, -1) + ' (art. 6.03 lid 4).'; $('artikel').textContent = Q.artikel(scene);
+  $('verder').textContent = st.i + 1 < st.ronde.length ? 'Volgende' : 'Bekijk je score';
+  tn.B.forEach(g => { g.removeAttribute('tabindex'); g.removeAttribute('role'); });
+  if (focus) $('verder').focus({ preventScroll: true });
+  loop(film.t || 0); bewaar();
+}
+function verder() { if (st.i + 1 < st.ronde.length) { st.i++; vraag(); $('vraag').focus({ preventScroll: true }); scrollTo(0, 0); } else { if (!st.oefen) { const n = st.ant.filter(a => a.goed).length, b = best(); if (!(b[st.niveau] >= n)) { b[st.niveau] = n; try { localStorage.setItem('ezb:wijkt-best', JSON.stringify(b)); } catch {} } } eind(); $('score').focus({ preventScroll: true }); scrollTo(0, 0); } }
+function eind() {
+  cancelAnimationFrame(raf); toon('eind');
+  const n = st.ant.filter(a => a.goed).length, tot = st.ronde.length, fout = st.ronde.filter((_, i) => !st.ant[i].goed);
+  $('opkomst').innerHTML = opkomst(n / tot); $('score').textContent = `${n} van ${tot} goed`;
+  $('scoretekst').textContent = st.oefen ? 'Oefenronde met je fouten. Deze telt niet mee voor je beste score.' : `${NIV[st.niveau][0]}. ` + (n === tot ? 'Foutloos, de zon staat op zijn hoogst.' : n >= 8 && st.niveau < 3 ? 'Je kunt door naar het volgende niveau.' : 'Bekijk je fouten en probeer ze opnieuw.');
+  $('eindknoppen').innerHTML = (fout.length ? '<button class="pri" id="oefen">Oefen je fouten</button>' : '') + (!st.oefen && st.niveau < 3 && n >= 8 ? `<button class="${fout.length ? 'sec' : 'pri'}" id="hoger">Door naar ${NIV[st.niveau + 1][0]}</button>` : '') + '<button class="sec" id="weer">Nieuwe ronde</button><button class="sec" id="thuis">Naar begin</button>';
+  if ($('oefen')) $('oefen').onclick = () => speelRonde(st.niveau, fout, true);
+  if ($('hoger')) $('hoger').onclick = () => speelRonde(st.niveau + 1, Q.ronde(st.niveau + 1, nieuwZaad()));
+  $('weer').onclick = () => speelRonde(st.niveau, Q.ronde(st.niveau, nieuwZaad())); $('thuis').onclick = () => { start(); scrollTo(0, 0); };
+  $('foutblok').hidden = !fout.length; $('fouten').innerHTML = '';
+  const S = st.ronde.map(q => Q.maak(q.type, q.niveau, q.seed));
+  S.forEach((s, i) => {
+    if (st.ant[i].goed) return;
+    const el = document.createElement('article');
+    el.innerHTML = `<svg viewBox="-50 -50 100 100" class="vast" role="img" aria-label="Situatie van vraag ${i + 1}"></svg><div><h3>Vraag ${i + 1}: ${TYPE[s.type]}</h3><p>Jij koos ${Q.naam(st.ant[i].keus)}. ${Q.uitleg(s)}</p><p class="klein">${Q.manTekst(s)}</p><p class="art">${Q.artikel(s)}</p><button class="sec">Speel af</button></div>`;
+    $('fouten').append(el); const t = toneel(el.querySelector('svg'), s); t.zet(Q.HOLD, true);
+    el.querySelector('button').onclick = () => { film.t = 0; film(t, 0, () => EIND, maakOpen(() => film.t >= Q.HOLD || STIL, () => true), null); };
+  });
+  $('lijst').innerHTML = S.map((s, i) => `<li><b class="${st.ant[i].goed ? 'g">Goed' : 'f">Fout'}</b><b>${i + 1}. ${TYPE[s.type]}</b><span>${Q.artikel(s)}</span></li>`).join('');
+  bewaar();
+}
+$('niveaus').onclick = e => { const b = e.target.closest('button'); if (b) speelRonde(+b.dataset.n, Q.ronde(+b.dataset.n, nieuwZaad())); };
+$('verder').onclick = verder; $('verder').onkeydown = e => { if (e.repeat) e.preventDefault(); };
+ $('stop').onclick = () => { start(); scrollTo(0, 0); };
+$('nog').onclick = () => { film.t = 0; tn = toneel($('doek'), scene); loop(0); };
+window.quiz = { get st() { return st; }, get scene() { return scene; }, speelRonde };
+function begin(d) {
+  if (d && d.ronde && d.v !== 'start') { st = d; if (d.v === 'eind') return eind(); const v = d.v; vraag(); if (v === 'antwoord') { st.v = v; film.t = Q.HOLD; antwoord(); } return; }
+  start();
+}
+const hot = window.claude?.hot; hot?.ready ? hot.ready(begin) : begin(hot?.data);
+}
+</script>
+</body>
+</html>

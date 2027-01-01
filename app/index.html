@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Zeilschool de Biesbos</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#cf2730">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Biesbos">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="schil.css">
+</head>
+<body>
+<main id="ramen"></main>
+<nav id="apps" aria-label="Onderdelen">
+  <button data-app="voortgang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l4 4 6-8M14 17l2 2 5-7"/></svg>Voortgang</button>
+  <button data-app="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M8 11h8M8 16h5"/></svg>Lesplan</button>
+  <button id="logo" aria-label="Back-up en uitleg" aria-haspopup="dialog"><img src="logo.png" alt=""></button>
+  <button data-app="boten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h18l-3 5H6zM12 3v10M12 3l7 10H5z"/></svg>Boten</button>
+  <button data-app="wijkt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 12 20 12 20 4M15 4h5v5M4 4l6 6M20 20l-5-5"/></svg>Wie wijkt</button>
+</nav>
+<dialog id="menu" aria-labelledby="menukop">
+  <h1 id="menukop"><img src="logo.png" alt="">Zeilschool de Biesbos</h1>
+  <p>Alles wat je invult staat alleen op dit toestel. Maak af en toe een back-up, dan raak je niets kwijt bij een nieuwe telefoon.</p>
+  <p id="beginscherm">Op een iPhone kan Safari gegevens wissen als je de site een week niet opent. Kies Deel en dan Zet op beginscherm, en open de app daarna altijd daar.</p>
+  <p id="laatst"></p>
+  <div id="kapot" hidden><p>Een deel van je gegevens was onleesbaar. De app heeft er een kopie van bewaard.</p><button id="kapotknop">Kopie opslaan</button></div>
+  <button class="vol" id="maak">Back-up maken</button>
+  <button id="terug">Back-up terugzetten</button>
+  <input type="file" id="bestand" accept=".json,application/json" hidden>
+  <div id="zeker" hidden><p id="zekertekst"></p><button class="vol" id="ja">Ja, vervang alles</button><button id="nee">Annuleren</button></div>
+  <p id="melding" role="status"></p>
+  <button id="sluit">Sluiten</button>
+</dialog>
+<noscript>Zet JavaScript aan om deze app te gebruiken.</noscript>
+<script src="schil.js"></script>
+</body>
+</html>
