@@ -17,7 +17,7 @@ const stap = (n) => console.log('ok  ' + n);
   const V = () => p.evaluate(() => JSON.parse(localStorage['ezb:voortgang']));
   try {
     await p.goto(URL_); await F('voortgang').waitForSelector('nav a'); await p.waitForTimeout(600); await shot('1-voortgang');
-    for (const k of ['plan', 'boten', 'wijkt']) { await ga(k); await shot('2-' + k); } stap('vier onderdelen openen');
+    for (const k of ['plan', 'boten', 'wijkt', 'trim']) { await ga(k); await shot('2-' + k); } stap('vijf onderdelen openen');
 
     await ga('boten'); let f = F('boten'); await f.click('nav [data-tab=groep]');
     const actief = (await V()).leerlingen.filter(l => l.actief);
@@ -70,6 +70,13 @@ const stap = (n) => console.log('ok  ' + n);
     await p.click('#logo'); await p.click('#menukop img'); await ei(4);
     await ga('wijkt'); await F('wijkt').click('#stop'); const bt = await F('wijkt').locator('#affiche svg g').boundingBox(); await p.mouse.click(bt.x + bt.width / 2, bt.y + bt.height * .45); await ei(5);
     assert.equal(await p.evaluate(() => gespeeld), 5); stap('vijf verstopte foto\'s met knal');
+    await ga('trim'); const z = F('trim'); await z.click('#start'); await shot('8-trim-opdracht'); await z.click('#check'); assert.match(await z.textContent('#cTitle'), /strak/);
+    const beste = await z.evaluate(() => Model.diagnose(sim.input()).best.sheet); await z.evaluate(s => sim.set('sheet', s), beste); await z.click('#check'); assert.match(await z.textContent('#cTitle'), /^Opgelost/); await shot('8-trim-goed');
+    assert.equal(await p.evaluate(() => localStorage['ezb:trim-opgelost']), '[0]'); await z.click('#leave');
+    for (let i = 0; i < 5; i++) { await z.click(`#pre button >> nth=${i}`); await p.waitForTimeout(700); await shot('8-trim-koers' + i); }
+    const teken = () => z.evaluate(() => new Promise(r => { let n = 0; const P = CanvasRenderingContext2D.prototype, o = P.clearRect; P.clearRect = function (...a) { n++; return o.apply(this, a); }; setTimeout(() => { P.clearRect = o; r(n); }, 600); }));
+    assert.ok(await teken() > 3); await ga('wijkt'); assert.equal(await teken(), 0); stap('Zeiltrim: opdracht oplossen, koersen, en rust als hij dicht is');
+
     await p.click('#logo'); await shot('9-menu'); const [d] = await Promise.all([p.waitForEvent('download'), p.click('#maak')]); const bu = await d.path();
     const voor = await V(); await p.click('#sluit'); await p.evaluate(() => { document.querySelectorAll('iframe').forEach(f => f.remove()); localStorage.clear(); }); await p.reload(); await p.waitForTimeout(600);
     await p.click('#logo'); await p.setInputFiles('#bestand', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"app":"x"}') }); await p.waitForFunction(() => /geen back-up/.test(document.querySelector('#melding').textContent));
@@ -77,7 +84,7 @@ const stap = (n) => console.log('ok  ' + n);
     assert.deepEqual((await V()).leerlingen, voor.leerlingen); assert.equal((await p.evaluate(() => JSON.parse(localStorage['ezb:boten']))).groep, groep); stap('back-up maken en terugzetten');
 
     await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(800); await p.reload(); await c.setOffline(true); await p.reload(); await p.waitForTimeout(500);
-    for (const [k, s] of [['voortgang', 'nav a'], ['plan', '#wind button'], ['boten', '.klein-boot'], ['wijkt', '#niveaus button']]) { await ga(k); await F(k).waitForSelector(s); }
+    for (const [k, s] of [['voortgang', 'nav a'], ['plan', '#wind button'], ['boten', '.klein-boot'], ['wijkt', '#niveaus button'], ['trim', '#ctls input']]) { await ga(k); await F(k).waitForSelector(s); }
     assert.ok(await F('plan').evaluate(() => document.fonts.load('900 16px Rubik').then(x => x.length))); stap('werkt zonder internet');
     await c.close();
 
@@ -85,10 +92,10 @@ const stap = (n) => console.log('ok  ' + n);
     const c2 = await ctx({ viewport: { width: 320, height: 568 } }), q = await pagina(c2); await q.goto(URL_ + 'logo.png');
     await q.evaluate(o => { localStorage['zeilvoortgang:data:v1'] = o; localStorage['wiewijkt-best'] = '{"1":7}'; }, JSON.stringify({ ...voor, leerlingen: voor.leerlingen.slice(0, 2) }));
     await q.goto(URL_ + '#boten'); await q.waitForTimeout(900); assert.equal((await q.evaluate(() => JSON.parse(localStorage['ezb:voortgang']))).leerlingen.length, 2); assert.equal(await q.evaluate(() => localStorage['ezb:wijkt-best']), '{"1":7}'); stap('gegevens uit de losse apps gaan mee');
-    for (const k of ['voortgang', 'plan', 'boten', 'wijkt']) { await q.click(`[data-app=${k}]`); await q.waitForTimeout(400); const fr = q.frame({ url: new RegExp('/' + k + '/') }); assert.ok(await fr.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), k + ' past niet op 320'); if (UIT) await q.screenshot({ path: path.join(UIT, 's-' + k + '.png') }); } stap('past op 320 pixels breed');
+    for (const k of ['voortgang', 'plan', 'boten', 'wijkt', 'trim']) { await q.click(`[data-app=${k}]`); await q.waitForTimeout(400); const fr = q.frame({ url: new RegExp('/' + k + '/') }); assert.ok(await fr.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), k + ' past niet op 320'); if (UIT) await q.screenshot({ path: path.join(UIT, 's-' + k + '.png') }); } stap('past op 320 pixels breed');
     await q.evaluate(() => { document.querySelectorAll('iframe').forEach(f => f.remove()); localStorage['ezb:voortgang'] = '{stuk'; }); await q.goto(URL_); await q.reload(); await q.waitForTimeout(700);
     assert.equal(await q.evaluate(() => localStorage['ezb:voortgang-kapot']), '{stuk'); await q.click('#logo'); assert.ok(await q.isVisible('#kapotknop')); stap('onleesbare gegevens blijven bewaard');
-    const c3 = await ctx({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false }), g = await pagina(c3); await g.goto(URL_ + '#boten'); await g.waitForTimeout(900); if (UIT) await g.screenshot({ path: path.join(UIT, 'd-boten.png') });
+    const c3 = await ctx({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false }), g = await pagina(c3); await g.goto(URL_ + '#boten'); await g.waitForTimeout(900); if (UIT) { await g.screenshot({ path: path.join(UIT, 'd-boten.png') }); await g.click('[data-app=trim]'); await g.waitForTimeout(700); await g.screenshot({ path: path.join(UIT, 'd-trim.png') }); }
     assert.deepEqual(fouten, []); stap('geen fouten, geen verzoeken naar buiten');
   } catch (e) { console.error('FOUT', e.message, fouten); if (UIT) await p.screenshot({ path: path.join(UIT, 'fout.png') }).catch(() => {}); process.exitCode = 1; }
   await b.close(); server.close();

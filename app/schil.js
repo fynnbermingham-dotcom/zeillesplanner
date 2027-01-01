@@ -1,9 +1,9 @@
 // De schil: onderaan wissel je van onderdeel. Elk onderdeel draait in een eigen frame,
-// zodat de vier stijlen elkaar niet raken en je terugkomt waar je gebleven was.
+// zodat de stijlen elkaar niet raken en je terugkomt waar je gebleven was.
 {
 'use strict';
 const $ = s => document.querySelector(s), PRE = 'ezb:';
-const APPS = { voortgang: 'Voortgang', plan: 'Lesplan', boten: 'Boten', wijkt: 'Wie wijkt' };
+const APPS = { voortgang: 'Voortgang', plan: 'Lesplan', boten: 'Boten', wijkt: 'Wie wijkt', trim: 'Zeiltrim' };
 const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } } };
 
 /* Eerste keer: neem mee wat er in de vier losse apps op ditzelfde adres stond. Die blijven zelf ongemoeid. */
