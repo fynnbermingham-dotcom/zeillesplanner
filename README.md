@@ -9,6 +9,8 @@ Eén app voor zeilinstructeurs met zes onderdelen: Voortgang, Lesplan, Boten, Wi
 - `bron/voortgang`: Voortgang (React). `bouw.sh` zet alles samen in `dist/`.
 - `water/haal.mjs`: haalt met de workflow `water.yml` de standen van Rijkswaterstaat op en zet ze op de tak `waterdata`; Water leest ze daar. Dat is het enige verzoek dat de app naar buiten doet. `water/kaart/` tekent de kaart uit OpenStreetMap en ESA WorldCover.
 
-Opslag in localStorage: `ezb:voortgang`, `ezb:plan-*`, `ezb:boten`, `ezb:wijkt-best`, `ezb:trim-opgelost`, `ezb:water` (laatste waterstanden, niet in de back-up). Bij de eerste start neemt de app mee wat de vier losse apps op hetzelfde adres hadden bewaard.
+- `app/johan`: een verstopt spel. Het opent met het kaasje op de kaart van Water.
+
+Opslag in localStorage: `ezb:voortgang`, `ezb:plan-*`, `ezb:boten`, `ezb:wijkt-best`, `ezb:trim-opgelost`, `ezb:johan-best`, `ezb:water` (laatste waterstanden, niet in de back-up). Bij de eerste start neemt de app mee wat de vier losse apps op hetzelfde adres hadden bewaard.
 
 Testen: `node --test test/boten.test.js test/water.test.js`, `node test/wijkt.test.js 40`, `node test/gevorderd.test.js 40` en, na `./bouw.sh`, `node test/app.test.js` (Playwright).

@@ -15,6 +15,7 @@ const zs = X(4.8095), zy = Y(51.7075);
 const ONDER = `${naam(178, 101, 'Nieuwe Merwede', { s: 14, r: -5 })}${naam(128, 344, 'Amer', { s: 16, r: 14 })}${naam(196, 316, 'De Gijster', { k: 'licht' })}${naam(322, 158, 'Steurgat', { r: -78 })}
   ${naam(352, 50, 'Werkendam', { k: 'stad' })}${naam(352, 292, 'Hank', { k: 'stad' })}${naam(322, 404, 'Geertruidenberg', { k: 'stad' })}${naam(40, 112, 'Dordrecht', { k: 'stad' })}
   ${boot(262, 92, .8, '#ffd60a')}${boot(62, 262, .9, '#ff2e7e')}<circle id="geheim" cx="62" cy="256" r="24" fill="transparent"/>${boot(112, 228, .6, '#ff7a00')}
+  <g id="kaas"><path d="M268 431q14 5 28 0" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/><path d="M270 420l22-9q4 4 4 9v8h-26z" fill="#ffc61a" stroke="#8a4b00" stroke-width="1.300" stroke-linejoin="round"/><path d="M270 420h26" stroke="#8a4b00" stroke-width="1.300"/><circle cx="277" cy="424" r="1.800" fill="#d98a00"/><circle cx="286" cy="425" r="2.200" fill="#d98a00"/><circle cx="283" cy="421" r="24" fill="transparent"/></g>
   <g transform="translate(${zs} ${zy})"><path d="M0 0V-24" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M0 0V-24" stroke="#cf2730" stroke-width="2.5"/><path d="M1-25h27l-7 7.500 7 7.500H1z" fill="#cf2730" stroke="#fff" stroke-width="1.500"/><circle r="4.500" fill="#cf2730" stroke="#fff" stroke-width="2"/></g>${naam(zs, zy + 20, 'Zeilschool', { k: 'school', s: 16 })}
   <g><rect x="10" y="10" width="150" height="48" rx="10" fill="#0a2f7a"/><text x="21" y="32" font-size="21" font-weight="800" style="fill:#fff">Waterstand nu</text><text x="21" y="49" font-size="14" style="fill:#ffe14a">cm boven NAP</text></g>
   <text class="naam" x="382" y="446" font-size="12" text-anchor="end">Niet om op te varen</text>`;
@@ -61,7 +62,7 @@ async function haal() {
   bezig = false; teken();
 }
 const kiesPunt = e => { const g = e.target.closest?.('[data-code]'); if (g) { kies = g.dataset.code; teken(); } };
-$('#kaart').onclick = e => { if (e.target.id === 'geheim') parent.Ei?.toon(7); else kiesPunt(e); };
+$('#kaart').onclick = e => { if (e.target.id === 'geheim') parent.Ei?.toon(7); else if (e.target.closest('#kaas')) parent.Johan?.open(); else kiesPunt(e); };
 $('#kaart').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); kiesPunt(e); } };
 $('#melding').onclick = e => { if (e.target.id === 'opnieuw') haal(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) haal(); });

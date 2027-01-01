@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Ren, Johan!</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:Rubik;font-weight:900;src:url(../fonts/rubik-latin-900-normal.woff2) format("woff2")}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#111}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+button{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:#111;font:900 24px/48px Rubik,sans-serif;padding:0;cursor:pointer}
+button:focus-visible{outline:4px solid #111;outline-offset:2px}
+#stand{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style></head><body>
+<canvas id="doek" aria-label="Spel: tik of druk op spatie om Johan te laten springen"></canvas>
+<button id="dicht" aria-label="Sluiten">✕</button>
+<p id="stand" role="status"></p>
+<script src="spel.js"></script>
+</body></html>

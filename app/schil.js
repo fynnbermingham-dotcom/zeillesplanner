@@ -51,6 +51,11 @@ $('#kapotknop').onclick = () => {
 $('#sluit').onclick = () => menu.close();
 $('#menukop img').onclick = () => { menu.close(); Ei.toon(4); };
 menu.onclick = e => { if (e.target === menu) menu.close(); };
+/* Het verstopte spel van Johan ligt over alles heen. Je opent het met het kaasje op de kaart van Water. */
+globalThis.Johan = {
+  open() { if ($('#johan')) return; const f = document.createElement('iframe'); f.id = 'johan'; f.title = 'Ren, Johan!'; f.src = 'johan/index.html'; f.onload = () => f.contentWindow.focus(); document.body.append(f); $('#apps').inert = $('#ramen').inert = true; },
+  dicht() { $('#johan')?.remove(); $('#apps').inert = $('#ramen').inert = false; },
+};
 $('#maak').onclick = async () => {
   const d = new Date(), z = n => String(n).padStart(2, '0'), naam = `biesbos-back-up-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.json`;
   const inhoud = JSON.stringify({ app: 'zeilschool-biesbos', versie: 1, gemaakt: d.toISOString(), gegevens: Object.fromEntries(sleutels().map(k => [k, localStorage.getItem(k)])) });

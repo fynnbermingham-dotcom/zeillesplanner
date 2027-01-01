@@ -11,6 +11,7 @@ body[data-app=voortgang],body[data-app=boten]{--b:#14181a}body[data-app=boten]{-
 #ramen{flex:1;position:relative;min-height:0}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}
 iframe.aan{visibility:visible}
+#johan{visibility:visible;z-index:20}
 #apps{flex:none;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.9fr) 66px minmax(0,1.15fr) minmax(0,1.1fr) minmax(0,.9fr);background:var(--rood);color:#fff;border-top:3px solid #fff;padding-bottom:env(safe-area-inset-bottom);user-select:none;-webkit-user-select:none}
 #apps button{border:0;background:none;color:inherit;font:600 17px/1 "Barlow Condensed",Arial Narrow,sans-serif;min-height:66px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #apps svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
