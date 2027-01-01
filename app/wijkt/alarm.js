@@ -58,7 +58,6 @@
   }
   function start(klaar) {
     weg();
-    if (geluid.src) { geluid.currentTime = 0; geluid.play().catch(() => { /* zonder geluid werkt het ook */ }); }
     if (navigator.vibrate) navigator.vibrate([200, 80, 200, 80, 400]);
     const el = document.createElement('div'); el.className = 'al';
     el.innerHTML = beeld() + '<button class="al-knop">Waarom niet?</button>';
@@ -67,6 +66,7 @@
     nu = { el, klaar, her, toets }; addEventListener('resize', her); addEventListener('keydown', toets);
     el.addEventListener('click', () => { if (Date.now() - t0 > 900) weg(); });   // een dubbele tik sluit het alarm niet meteen
     el.querySelector('button').focus({ preventScroll: true });
+    try { if (geluid.src) { geluid.currentTime = 0; geluid.play().catch(() => {}); } } catch { /* zonder geluid werkt het ook */ }
   }
   const stijl = document.createElement('style'); stijl.textContent = css; document.head.append(stijl);
   document.fonts.load('900 16px Rubik'); document.fonts.load('700 16px Rubik');

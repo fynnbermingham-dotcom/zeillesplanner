@@ -85,5 +85,13 @@ $('#ja').onclick = () => {
 };
 
 navigator.storage?.persist?.().catch(() => {});
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* Offline werken, en vanzelf overgaan op een nieuwe versie. Zonder dit bleef een telefoon de oude tonen tot de tweede keer openen.
+   Kort na het openen ververst de app meteen; ben je al bezig, dan pas als je hem even weglegt. */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const sw = navigator.serviceWorker, had = !!sw.controller; let sinds = Date.now(), klaar = false;
+  sw.addEventListener('controllerchange', () => { if (!had) return; if (Date.now() - sinds < 8000) location.reload(); else klaar = true; });
+  sw.register('sw.js', { updateViaCache: 'none' }).then(r => document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (klaar) location.reload(); } else { sinds = Date.now(); r.update().catch(() => {}); }
+  })).catch(() => {});
+}
 }
