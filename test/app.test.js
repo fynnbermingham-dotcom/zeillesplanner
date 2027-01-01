@@ -53,7 +53,13 @@ const stap = (n) => console.log('ok  ' + n);
     await ga('voortgang'); await v.click('text=Finn Proef'); await p.waitForTimeout(200); await v.click('button[aria-label="Gegevens bewerken"]'); await v.click('button[aria-label="Leerling verwijderen"]'); await v.click('button:text-is("Verwijderen")'); await p.waitForTimeout(400);
     assert.ok(!(await V()).leerlingen.some(x => x.id === finn.id)); const B = await p.evaluate(() => JSON.parse(localStorage['ezb:boten'])); assert.ok(!B.draft.plaats[finn.id] && !B.students.some(x => x.id === finn.id)); stap('verwijderen in Voortgang werkt door in Boten');
 
-    await ga('wijkt'); await F('wijkt').click('#niveaus button >> nth=0'); await F('wijkt').locator('.boot').first().waitFor(); await p.waitForTimeout(4500); await F('wijkt').locator('.boot').first().click({ force: true }); await F('wijkt').waitForSelector('#antwoord:not([hidden])'); await shot('8-wijkt'); stap('Wie wijkt spelen');
+    await ga('wijkt'); await F('wijkt').click('#niveaus button >> nth=0'); await F('wijkt').locator('.boot').first().waitFor(); await p.waitForTimeout(4500); 
+    const w = F('wijkt'); await w.evaluate(() => { window.gespeeld = []; const P = Audio.prototype.play; Audio.prototype.play = function () { gespeeld.push(this); return P.call(this); }; });
+    const tik = async goed => { const i = await w.evaluate(() => quiz.scene.wijkt); await w.locator('#doek .boot').nth(goed ? i : 1 - i).click({ force: true }); await w.waitForSelector('#antwoord:not([hidden])'); };
+    await tik(true); assert.equal(await w.locator('.al').count(), 0); await shot('8-wijkt'); stap('Wie wijkt spelen, goed antwoord zonder alarm');
+    await w.click('#verder'); await p.waitForTimeout(4500); await tik(false); await w.waitForSelector('.al'); await p.waitForTimeout(2600); await shot('8-alarm');
+    const g1 = await w.evaluate(() => [gespeeld.length, gespeeld[0].currentTime > 2, gespeeld[0].error]); assert.deepEqual(g1, [1, true, null]);
+    await w.click('.al-knop'); assert.equal(await w.locator('.al').count(), 0); assert.equal(await w.textContent('#oordeel'), 'Niet goed'); assert.equal(await w.evaluate(() => document.activeElement.id), 'verder'); stap('fout antwoord geeft alarm met geluid');
 
     await p.click('#logo'); await shot('9-menu'); const [d] = await Promise.all([p.waitForEvent('download'), p.click('#maak')]); const bu = await d.path();
     const voor = await V(); await p.click('#sluit'); await p.evaluate(() => { document.querySelectorAll('iframe').forEach(f => f.remove()); localStorage.clear(); }); await p.reload(); await p.waitForTimeout(600);
