@@ -26,6 +26,9 @@ function waaromNiet(o,inp,set){
   if(!o||o.weg) return 'staat niet meer in de bibliotheek';
   const mist=inp.niveaus.filter(n=>!o.niveaus.includes(n));
   if(mist.length) return 'niet voor '+mist.map(n=>NIV[n]).join(' en ');
+  if(o.cwo){ // nieuwe CWO-onderdelen alleen als de eis bij deze opleiding en dit niveau hoort
+    const e=eisenVoor(inp); if(inp.niveaus.some(n=>n>0)&&!o.eisen.some(x=>e.has(x))) return 'geen CWO-eis voor deze opleiding en dit niveau';
+  }
   if(o.soort==='wal') return inp.onweer&&!o.binnen?'kan niet binnen, en er is onweer':null;
   const s=windStand(inp,set);
   if(!s.varen.length) return inp.onweer?'onweer':'te veel wind om te varen';
@@ -52,24 +55,27 @@ function toezicht(inp,set,varen){
   return {uit,vol:inp.n>ruimte};
 }
 function kies(pool,inp,aantal,vol,rnd,kiel){
-  return pool.map(o=>({o,p:(o.doelen.includes(inp.doel)?10:0)+(o.doelen[0]===inp.doel?4:0)+(vol&&o.compact?5:0)+(kiel&&o.boten&&o.boten.length===1?3:0)+rnd()*3.5}))
+  return pool.map(o=>({o,p:(raakt(o,inp.doel)?10:0)+(o.doelen[0]===inp.doel?4:0)+((o.eisen||[]).includes(inp.doel)?8+((o.eisen||[])[0]===inp.doel?4:0):0)+(vol&&o.compact?5:0)+(kiel&&o.boten&&o.boten.length===1?3:0)+rnd()*3.5}))
     .sort((a,b)=>b.p-a.p).slice(0,aantal).map(x=>x.o);
 }
 function maakPlan(inp,set,lib,rnd=Math.random){
   inp=JSON.parse(JSON.stringify(inp));
   const s=windStand(inp,set), L=+inp.duur, mag=o=>!waaromNiet(o,inp,set);
-  const water=lib.filter(o=>o.soort==='oefening'&&mag(o)&&(o.id!=='o15'||inp.doel==='veilig'));
+  const water=lib.filter(o=>o.soort==='oefening'&&mag(o)&&(o.id!=='o15'||inp.doel==='veilig'||inp.doel==='e_omslaan'));
   let reden='';
-  if(inp.wal) reden='gekozen'; else if(s.stand==='stop') reden='stop'; else if(water.length<2) reden='weinig'; else if(L<45) reden='kort';
+  const alleenWal=EISEN[inp.doel]&&!lib.some(o=>o.soort!=='wal'&&(o.eisen||[]).includes(inp.doel)&&inp.niveaus.every(n=>o.niveaus.includes(n)));
+  if(inp.wal||inp.doel.startsWith('t_')||alleenWal) reden='gekozen'; else if(s.stand==='stop') reden='stop'; else if(water.length<2) reden='weinig'; else if(L<45) reden='kort';
   const items=[], vast=(id,min)=>min&&items.push({k:'vast',id,min}), oef=(o,min)=>items.push({k:o.soort,id:o.id,min,naam:o.naam});
   const rest0=t=>L-t;
   if(reden){
     const walles=lib.filter(o=>o.soort==='wal'&&mag(o)), warm=L>=60?5:0, pauze=L>=150?15:0;
-    const R=rest0(10+warm+pauze), spelMin=R>=50?r5(klem(R*.2,10,25)):0;
+    const avond=L<=45, R=rest0(10+warm+pauze), spelMin=R>=50?r5(klem(R*.2,10,25)):0;
     let spel=spelMin?kies(walles.filter(o=>o.spel),inp,1,0,rnd)[0]:null;
-    const les=walles.filter(o=>o!==spel), nr=klem(Math.round((R-spelMin)/25),1,Math.min(6,Math.max(1,les.length)));
+    let les=walles.filter(o=>o!==spel);
+    if(avond){const th=les.filter(o=>o.theorie);if(th.length)les=th} // avondtheorie: korte actieve spellen
+    const nr=klem(avond?2:Math.round((R-spelMin)/25),1,Math.min(6,Math.max(1,les.length)));
     const gek=kies(les,inp,nr,0,rnd), tijden=verdeel(R-(spel?spelMin:0),gek.length);
-    vast('brief',5);vast('warmwal',warm);
+    vast('brief',5);vast('warmwal',avond?0:warm);
     gek.forEach((o,i)=>{oef(o,tijden[i]);if(pauze&&i===Math.ceil(gek.length/2)-1)vast('pauze',pauze)});
     if(spel)items.push({k:'wal',id:spel.id,min:spelMin,naam:spel.naam,spel:true});
     vast('debrief',5);
@@ -105,7 +111,8 @@ function vastTekst(id,plan){
   const zw=inp.boten.some(b=>b!=='K'), uit=[];
   if(id==='tuig') return ['Boten optuigen en samen controleren.','Reddingsvest aan en vast. Koppen tellen.'];
   if(id==='brief'){
-    uit.push('Doel: '+DOELEN[inp.doel].toLowerCase()+'.');
+    uit.push('Doel: '+doelNaam(inp.doel).toLowerCase()+'.');
+    if(plan.wal&&inp.duur<=45) return uit.concat('Niet lang praten: meteen aan de slag in teams.','Spreek af hoe je snoep verdient: meedoen, uitleggen en elkaar helpen. Vraag eerst naar allergieën en dieetwensen.');
     [...new Set([laag,hoog])].forEach(n=>uit.push((laag!==hoog?NIV[n]+': ':'Let op: ')+(laag!==hoog?FOCUS[n].toLowerCase():FOCUS[n].charAt(0).toLowerCase()+FOCUS[n].slice(1))));
     if(plan.wal) return uit.concat(inp.onweer?['Onweer: iedereen blijft binnen, weg van water, masten en open veld.']:[],'Vertel wat jullie gaan doen en waarom het aan de wal is.');
     uit.push('Blijf buiten de vaarweg. Schepen langer dan 20 meter gaan voor. Hun dode hoek is vaak ruim 350 meter.');
@@ -121,7 +128,7 @@ function vastTekst(id,plan){
   if(id==='warmwal') return inp.onweer?['Blijf binnen. Iedereen wijst op een tekening de windrichting, hoger wal en lager wal aan.']:['Ga samen naar buiten. Iedereen zoekt de windrichting en wijst hoger wal en lager wal aan.'];
   if(id==='pauze') return [plan.wal?'Even pauze met drinken.':'Boten bij elkaar op het water. Drinken, koppen tellen en wind en lucht opnieuw bekijken.'];
   if(id==='terug') return ['Samen terugvaren en netjes aanleggen.','Koppen tellen, aftuigen en opruimen.'];
-  return ['Wat ging er beter dan aan het begin?','Welke ene tip neem je mee naar de volgende les?','Doel gehaald? Noteer per cursist kort: '+DOELEN[inp.doel].toLowerCase()+'.'];
+  return ['Wat ging er beter dan aan het begin?','Welke ene tip neem je mee naar de volgende les?','Doel gehaald? Noteer per cursist kort: '+doelNaam(inp.doel).toLowerCase()+'.'];
 }
 const VASTNAAM={tuig:'Optuigen',brief:'Briefing',warm:'Warming-up: uitvaren',warmwal:'Warming-up',pauze:'Pauze',terug:'Terugvaren en aftuigen',debrief:'Debriefing'};
 function klok(start,min){const [h,m]=(start||'09:30').split(':').map(Number),t=(h*60+m+min)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
@@ -139,6 +146,7 @@ function schetsVormen(naam){
   const draai=(pts,x,y,h)=>{const a=h*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return pts.map(([u,v])=>[x+u*c-v*s,y+u*s+v*c])};
   const punt=(x,y,h)=>vlak(draai([[0,-2.6],[2.2,2],[-2.2,2]],x,y,h),'#0b4a4f');
   for(const [t,...a] of S.p) if(t==='wal'){vlak([[0,0],[120,0],[120,a[0]],[0,a[0]]],'#b9a872');tekst(100,a[0]-4,'hoger wal')}
+  for(const [t,...a] of S.p) if(t==='walo'){vlak([[0,a[0]],[120,a[0]],[120,84],[0,84]],'#b9a872');tekst(100,a[0]+8,'lager wal')}
   for(const [t,...a] of S.p) if(t==='pad'){
     const o=a[1]||{},p=o.recht?a[0]:glad(a[0],o.dicht);lijn(p,'#0b4a4f',.9,o.streep);
     const hk=(i)=>{const q=p[i-1],r=p[i];punt(r[0],r[1],Math.atan2(r[0]-q[0],q[1]-r[1])*180/Math.PI)};

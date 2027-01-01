@@ -36,17 +36,25 @@ const lib=()=>{const m=new Map(BASIS.map(o=>[o.id,o]));for(const [id,o] of Objec
 const vind=id=>lib().find(o=>o.id===id);
 
 // ---------- Invoer ----------
-const begin={wind:3,vlaag:0,niveaus:[1],boten:['P'],doel:'overstag',n:8,volg:1,kiel:1,crew:2,plek:'volgboot',duur:180,start:'09:30',opl:'Jeugdzeilen',water:'boei A6',datum:vandaag(),onweer:false,sterk:false,wal:false,spel:false,spelRegel:1};
+const begin={wind:3,vlaag:0,niveaus:[1],boten:['P'],doel:'overstag',n:8,volg:1,kiel:1,crew:2,plek:'volgboot',duur:180,start:'09:30',opl:'Jeugdzeilen 2-mans',water:'boei A6',datum:vandaag(),onweer:false,sterk:false,wal:false,spel:false,spelRegel:1};
 const middag=t=>(t||'')>='12:00'; // spellen op het water staan standaard alleen 's middags aan
 const oud=ls.get('concept',null); let inp={...begin,...(oud?.inp||{}),datum:vandaag(),onweer:false,...(oud?.inp?.spelRegel?{}:{spel:middag(oud?.inp?.start),spelRegel:1})}, plan=oud?.plan||null, terugStapel=[];
+if(inp.opl==='Jeugdzeilen')inp.opl=+inp.crew===1?'Jeugdzeilen 1-mans':'Jeugdzeilen 2-mans';
 const bewaarConcept=()=>ls.set('concept',{inp,plan});
 const chips=(el,naam,lijst,aan)=>{el.innerHTML=lijst.map(([v,t])=>`<label class="chip"><input type="checkbox" id="${naam}-${v}" value="${v}" ${aan.includes(v)?'checked':''}><span>${esc(t)}</span></label>`).join('')};
-$('doel').innerHTML=Object.entries(DOELEN).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+function vulDoelen(){
+  const e=[...eisenVoor(inp)],opt=(k,v)=>`<option value="${k}">${esc(v)}</option>`;
+  if(EISEN[inp.doel]&&!e.includes(inp.doel))inp.doel='overstag';
+  $('doel').innerHTML=(e.length?`<optgroup label="CWO-eisen">${e.map(k=>opt(k,EISEN[k])).join('')}</optgroup>`:'')+`<optgroup label="Algemeen">${Object.entries(DOELEN).map(([k,v])=>opt(k,v)).join('')}</optgroup>`;
+  $('doel').value=inp.doel;
+}
 $('duur').innerHTML=[[30,'30 min (theorie)'],[60,'1 uur'],[90,'1,5 uur'],[120,'2 uur'],[150,'2,5 uur'],[180,'3 uur (ochtend)'],[210,'3,5 uur'],[240,'4 uur (middag)']].map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
 $('vlaag').innerHTML='<option value="0">Niet apart</option>'+[2,3,4,5,6,7,8,9].map(v=>`<option>${v}</option>`).join('');
 $('fniv').innerHTML='<option value="">Alle</option>'+NIV.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
 const VELD=['doel','n','volg','kiel','crew','plek','duur','start','opl','water','datum','vlaag'], GETAL=['n','volg','kiel','crew','duur','vlaag'];
 function vulInvoer(){
+  if(inp.opl==='Jeugdzeilen')inp.opl=+inp.crew===1?'Jeugdzeilen 1-mans':'Jeugdzeilen 2-mans';
+  vulDoelen();
   chips($('niveaus'),'niv',NIV.map((n,i)=>[i,n]),inp.niveaus);chips($('boten'),'boot',Object.entries(BOOT),inp.boten);
   VELD.forEach(k=>$(k).value=inp[k]);['onweer','sterk','wal','spel'].forEach(k=>$(k).checked=inp[k]);toonWind();
 }
@@ -79,7 +87,7 @@ $('invoer').addEventListener('input',e=>{
     if(id==='duur'&&inp.duur===30){inp.start='19:30';$('start').value=inp.start}
     if(middag(inp.start)!==was){inp.spel=!was;$('spel').checked=inp.spel}
   }
-  toonWind();bewaarConcept();
+  vulDoelen();toonWind();bewaarConcept();
 });
 $('invoer').addEventListener('change',e=>{if(GETAL.includes(e.target.id))e.target.value=inp[e.target.id]});
 $('invoer').onsubmit=e=>{e.preventDefault();cur=0;nieuwPlan(inp);$('instel').open=false;$('plan').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
@@ -108,12 +116,18 @@ function meters(o,x,i){
   const max=i.boten.length===1&&i.boten[0]==='K'&&i.plek==='kiel'&&o.maxK?o.maxK:o.max;
   return `<div class="meter"><span>Wind</span><span role="img" aria-label="Kan van ${+o.min} tot ${+max} Bft, nu ${i.wind}">${[1,2,3,4,5,6,7,8].map(q=>`<i class="${q===i.wind?'nu':q>=o.min&&q<=max?'v':''}"></i>`).join('')}</span></div>`;
 }
+function waaromDoelNiet(i){
+  const o=lib().find(x=>x.soort==='oefening'&&(x.eisen||[]).includes(i.doel));
+  const r=o&&waaromNiet(o,i,inst());
+  return r?`${o.naam}: ${r}.`:'Dat doel past niet bij dit niveau, deze boten of deze wind.';
+}
+const planTitel=p=>p.naam||(p.inp.doel.startsWith('t_')?'Avondtheorie: '+doelNaam(p.inp.doel).replace('Theorie: ',''):(p.wal?'Walles ':'Lesplan ')+doelNaam(p.inp.doel).toLowerCase().replace('bpr','BPR'));
 function toonPlan(){
   const el=$('plan'),foc=document.activeElement?.id;if(!plan){el.innerHTML='';return}
   const i=plan.inp,set=inst(),s=windStand(i,set),meld=windMeld(plan),tot=plan.items.reduce((a,x)=>a+x.min,0),varend=!plan.wal;
   const fouten=plan.items.map(x=>x.k==='vast'?null:waaromNietIn(plan,vind(x.id),set)), nFout=fouten.filter(Boolean).length;
   const zorg=varend?toezicht(i,set,s.varen.length?s.varen:i.boten).uit:[];
-  let h=`<div class="kopd"><div><h2>${esc(plan.naam||(plan.wal?'Walles':'Lesplan')+' '+DOELEN[i.doel].toLowerCase())}</h2><p class="soort">${esc([i.opl,i.niveaus.map(n=>NIV[n]).join(' + '),i.n+' cursisten',i.boten.map(b=>BOOT[b]).join(', '),i.wind+' Bft'].join(', '))}</p></div></div>`;
+  let h=`<div class="kopd"><div><h2>${esc(planTitel(plan))}</h2><p class="soort">${esc([i.opl,i.niveaus.map(n=>NIV[n]).join(' + '),i.n+' cursisten',i.boten.map(b=>BOOT[b]).join(', '),i.wind+' Bft'].join(', '))}</p></div></div>`;
   const alarm=meld.length&&(varend||s.stand==='stop'||i.onweer);
   if(alarm){
     const stop=meld.some(m=>m.s==='stop');
@@ -129,7 +143,7 @@ function toonPlan(){
   }
   if(plan.wal&&plan.reden==='weinig')h+=`<p class="meld">Er passen te weinig oefeningen bij dit niveau, deze boten en ${i.wind} Bft. Daarom is dit een walles.</p>`;
   if(plan.wal&&plan.reden==='kort')h+='<p class="meld">Deze les is te kort om te varen. Daarom is dit een theorie- of walles.</p>';
-  if(varend&&!plan.items.some(x=>x.k==='oefening'&&vind(x.id)?.doelen.includes(i.doel)))h+=`<p class="meld">Geen gekozen oefening past bij het doel "${esc(DOELEN[i.doel])}". Dat doel past niet bij dit niveau, deze boten of deze wind. Kies een ander doel of wissel een oefening.</p>`;
+  if(varend&&!plan.items.some(x=>x.k==='oefening'&&(vind(x.id)&&raakt(vind(x.id),i.doel))))h+=`<p class="meld">Geen gekozen oefening past bij het doel "${esc(doelNaam(i.doel))}". ${esc(waaromDoelNiet(i))} Kies een ander doel, een andere wind of wissel een oefening.</p>`;
   if(varend&&i.spel!==false&&!plan.items.some(x=>x.k==='spel'||x.spel))h+=`<p class="meld">Geen spel op het water past bij deze wind, dit niveau en deze boten. Die tijd gaat naar de oefeningen.</p>`;
   if(plan.wal&&plan.items.some(x=>x.k==='wal'&&x.min>45))h+='<p class="meld">Er zijn weinig passende walonderdelen voor deze lesduur. Maak de les korter of voeg er zelf toe onder Oefeningen.</p>';
   if(zorg.length)h+=`<div class="alarm let"><h3>Toezicht</h3>${zorg.map(z=>`<p>${esc(z)}</p>`).join('')}</div>`;
@@ -171,7 +185,7 @@ const zetOef=(x,o)=>{const spel=x.k==='spel'||x.spel;x.id=o.id;x.naam=o.naam;x.k
 function kandidaten(x){
   const i=plan.inp,set=inst(),in_=new Set(plan.items.map(q=>q.id)),spel=x.k==='spel'||x.spel;
   return lib().filter(o=>!in_.has(o.id)&&(plan.wal?o.soort==='wal':o.soort===(spel?'spel':'oefening'))&&!waaromNiet(o,i,set))
-    .sort((a,b)=>b.doelen.includes(i.doel)-a.doelen.includes(i.doel)||a.naam.localeCompare(b.naam,'nl'));
+    .sort((a,b)=>raakt(b,i.doel)-raakt(a,i.doel)||a.naam.localeCompare(b.naam,'nl'));
 }
 $('plan').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -197,7 +211,7 @@ function herbouw(extra){const {naam,id}=plan;onthoud();plan=maakPlan({...plan.in
 async function print(){
   if(!window.jspdf)return toast('De pdf-functie is nog niet geladen. Controleer je internet en probeer opnieuw.');
   const p=plan;const m=p.wal&&windStand(p.inp,inst()).stand!=='stop'?[]:windMeld(p);if(!p.wal)toezicht(p.inp,inst(),windStand(p.inp,inst()).varen).uit.forEach(t=>m.push({s:'let',t}));
-  const {doc}=maakPdf({...p,naam:p.naam||(p.wal?'Walles ':'Lesplan ')+DOELEN[p.inp.doel].toLowerCase()},vind,inst(),m);
+  const {doc}=maakPdf({...p,naam:planTitel(p)},vind,inst(),m);
   const naam=`${(p.naam||'lesplan-'+p.inp.doel).replace(/[^\w\- ]+/g,'').trim().replace(/ +/g,'-')||'lesplan'}-${p.inp.datum||vandaag()}.pdf`,blob=doc.output('blob');
   if(dl)try{await dl.save({filename:naam,data:blob});toast('Pdf klaar. Open hem en kies printen.')}catch(e){if(e.code!=='declined')toast(e.code==='host_unavailable'?'Open deze pagina in je browser om de pdf te bewaren.':'De pdf kon niet worden bewaard. Probeer het opnieuw.')}
   else if(!window.claude?.use){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=naam;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
@@ -210,11 +224,11 @@ const D=$('dlg'),kopD=t=>`<div class="kopd"><h2 id="dlgkop">${esc(t)}</h2><butto
 const open_=h=>{D.innerHTML=h;if(!D.open)D.showModal();D.scrollTop=0;$('dicht').onclick=()=>D.close()};
 function wissel(k){
   const x=plan.items[k],c=kandidaten(x),doel=plan.inp.doel;
-  open_(kopD('Kies een andere')+`<p class="soort">${c.length?'Alleen onderdelen die passen bij niveau, boten en wind.':'Er is geen andere die past bij niveau, boten en wind. Voeg er een toe onder Oefeningen.'}</p><div class="lijst">${c.map(o=>`<button data-id="${esc(o.id)}"><b>${esc(o.naam)}</b><span>${esc(o.doel)}</span><span class="soort">${o.doelen.includes(doel)?'Past bij het lesdoel':esc(o.doelen.map(q=>DOELEN[q]).filter(Boolean).join(', '))}</span></button>`).join('')}</div>`);
+  open_(kopD('Kies een andere')+`<p class="soort">${c.length?'Alleen onderdelen die passen bij niveau, boten en wind.':'Er is geen andere die past bij niveau, boten en wind. Voeg er een toe onder Oefeningen.'}</p><div class="lijst">${c.map(o=>`<button data-id="${esc(o.id)}"><b>${esc(o.naam)}</b><span>${esc(o.doel)}</span><span class="soort">${raakt(o,doel)?'Past bij het lesdoel':esc(o.doelen.map(q=>DOELEN[q]).filter(Boolean).join(', '))}</span></button>`).join('')}</div>`);
   D.querySelector('.lijst').onclick=e=>{const b=e.target.closest('button');if(!b)return;onthoud();zetOef(plan.items[k],vind(b.dataset.id));D.close();toonPlan()};
 }
 function bewaarDlg(){
-  const stel=plan.naam||`${DOELEN[plan.inp.doel]} ${plan.inp.niveaus.map(n=>NIV[n]).join('+')}`;
+  const stel=plan.naam||`${doelNaam(plan.inp.doel)} ${plan.inp.niveaus.map(n=>NIV[n]).join('+')}`;
   open_(kopD('Plan bewaren')+`<form id="bf"><label>Naam<input id="bnaam" maxlength="60" required value="${esc(stel)}"></label><div class="rij"><button class="vol">Bewaren</button>${plan.id?'<button type="button" id="kop">Bewaren als kopie</button>':''}</div></form>`);
   const doe=nieuw=>{const n=$('bnaam').value.trim();if(!n)return;plan.naam=n;if(nieuw||!plan.id)plan.id='p'+Date.now().toString(36);zet('plannen',plan.id,{...plan,bewaard:Date.now()});D.close();toonPlan();toonPlannen();toast('Plan bewaard.')};
   $('bf').onsubmit=e=>{e.preventDefault();doe(false)};if($('kop'))$('kop').onclick=()=>doe(true);
@@ -231,7 +245,7 @@ $('plannen').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 const SOORT={oefening:'Oefening',spel:'Spel',wal:'Walles'};
 function toonLib(){
   const z=$('zoek').value.trim().toLowerCase(),s=$('fsoort').value,n=$('fniv').value;
-  const l=lib().filter(o=>(!s||o.soort===s)&&(n===''||o.niveaus.includes(+n))&&(!z||(o.naam+' '+o.doel+' '+o.opzet+' '+o.doelen.map(d=>DOELEN[d]).join(' ')).toLowerCase().includes(z)));
+  const l=lib().filter(o=>(!s||o.soort===s)&&(n===''||o.niveaus.includes(+n))&&(!z||(o.naam+' '+o.doel+' '+o.opzet+' '+[...o.doelen,...(o.eisen||[])].map(doelNaam).join(' ')).toLowerCase().includes(z)));
   $('lib').innerHTML=l.map(o=>`<button data-id="${esc(o.id)}"><b>${esc(o.naam)}</b>${o.soort!=='wal'?svg(o.schets):''}<span>${esc(o.doel)}</span><span>${esc(o.opzet)}</span><span class="soort">${SOORT[o.soort]}, ${esc(o.niveaus.map(q=>NIV[q]).join(', '))}${o.soort==='wal'?'':`, ${+o.min} tot ${+o.max} Bft${o.maxK&&o.maxK!==o.max?` (kielboot ${+o.maxK})`:''}`}</span></button>`).join('')||'<p>Niets gevonden. Pas je zoekwoord of filter aan.</p>';
   $('terugzet').hidden=!Object.entries(data.bibliotheek).some(([id,o])=>o.weg&&basis(id));
 }
@@ -264,6 +278,26 @@ function bewerk(o){
   if($('e-std'))$('e-std').onclick=()=>{zet('bibliotheek',o.id,null);D.close();alles();toast('Standaardtekst staat terug.')};
 }
 
+// ---------- CWO ----------
+const KORT=['I','II','III'];
+function toonCwo(){
+  const o=$('c-opl').value,n=+$('c-niv').value,l=CWO[o][n-1],alle=lib();
+  const rij=k=>{const m=alle.filter(x=>(x.eisen||[]).includes(k)&&x.niveaus.includes(n)&&(x.soort==='wal'||x.boten.some(b=>o==='k'?b==='K':b!=='K')));
+    return `<div class="eis"><h3>${esc(EISEN[k].replace('Theorie: ',''))}</h3><div class="rij">${m.map(x=>`<button data-id="${esc(x.id)}">${esc(x.naam)}</button>`).join('')||'<p>Nog geen oefening. Voeg er zelf een toe.</p>'}</div><button class="vol" data-les="${k}">Maak hier een les van</button></div>`};
+  $('cwolijst').innerHTML=`<h2>Op het water</h2>${l.p.map(rij).join('')}<h2>Theorie</h2>${l.t.map(rij).join('')}`;
+}
+$('c-opl').innerHTML=Object.entries(OPL).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('c-niv').innerHTML=KORT.map((v,i)=>`<option value="${i+1}">CWO ${v}</option>`).join('');
+$('c-opl').onchange=$('c-niv').onchange=toonCwo;
+$('cwolijst').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.id){const o=vind(b.dataset.id);return open_(kopD(o.naam)+`<div style="display:grid;gap:14px;margin:12px 0">${oefHtml(o)}</div>`)}
+  const k=b.dataset.les,o=$('c-opl').value,kiel=o==='k',theorie=k.startsWith('t_');
+  Object.assign(inp,{niveaus:[+$('c-niv').value],opl:OPL[o],boten:kiel?['K']:inp.boten.filter(x=>x!=='K'),plek:kiel?'kiel':inp.plek==='kiel'?'volgboot':inp.plek,doel:k,wal:false});if(kiel)inp.kiel=Math.min(8,Math.ceil(inp.n/inst().cap.kiel));
+  if(!inp.boten.length)inp.boten=['P'];
+  if(!kiel){inp.crew=o.endsWith('1')?1:2;if(o.endsWith('2'))inp.boten=['P'];if(inp.plek==='pico'&&!inp.boten.includes('P'))inp.plek='volgboot'}
+  if(theorie){inp.duur=30;inp.start='19:30';inp.spel=false}else if(inp.duur<60){inp.duur=180;inp.start='09:30';inp.spel=false}
+  cur=0;vulInvoer();nieuwPlan(inp);toonWind();bewaarConcept();location.hash='plan';setTimeout(()=>$('plan').scrollIntoView(),50)};
+
 // ---------- Grenzen ----------
 function toonGrens(){
   const s=inst(),sel=(g,k,j,v)=>`<select id="g-${g}-${k}-${j}" aria-label="${j?'Stop':'Waarschuwing'}">${[1,2,3,4,5,6,7,8,9].map(q=>`<option ${q===v?'selected':''}>${q}</option>`).join('')}</select>`;
@@ -280,11 +314,11 @@ $('grens').addEventListener('change',e=>{
 $('grens').onclick=e=>{if(e.target.id==='g-std'){const v=data.instellingen.main||null;zet('instellingen','main',null);alles();toast('Beginwaarden staan terug.',()=>{zet('instellingen','main',v);alles()})}};
 
 let tt;function toast(t,undo){const el=$('toast');el.textContent=t+' ';if(undo){const b=document.createElement('button');b.textContent='Ongedaan maken';b.onclick=()=>{undo();el.hidden=true};el.append(b)}el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,undo?8000:4000)}
-const VIEWS=['plan','oefeningen','bewaard','grenzen'];
+const VIEWS=['plan','cwo','oefeningen','bewaard','grenzen'];
 function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'plan';VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(v==='plan')rolNaar(cur,false)}
 addEventListener('hashchange',route);
 addEventListener('resize',pasHoogte);document.fonts?.ready.then(pasHoogte);
-function alles(){toonWind();toonPlan();toonLib();toonPlannen();toonGrens()}
+function alles(){toonCwo();toonWind();toonPlan();toonLib();toonPlannen();toonGrens()}
 if(!plan)plan=maakPlan(inp,inst(),lib());else inp.wind=plan.inp.wind;
 vulInvoer();alles();opslagTekst();route();koppel();
 window.claude?.hot?.snapshot?.(()=>({inp,plan}));
