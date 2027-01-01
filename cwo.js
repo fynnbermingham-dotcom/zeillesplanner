@@ -78,7 +78,7 @@ w('c05','Kruisen in nauw vaarwater',[2,3],ALLE,2,4,['e_nauw','e_overstag'],'nauw
  ['Te laat overstag bij de rand','In de korte slag niet genoeg snelheid maken','Te hoog sturen en stilvallen'],'Bredere strook.','Smallere strook en tegenliggers met voorrang.','Oefen met boeien, niet tussen echte oevers bij scheepvaart.'),
 w('c06','Langswal aankomen en afvaren',N123,Z,1,4,['e_afhw','e_aankhw'],'aanleggen',
  'Aankomen en wegvaren als de wind langs de wal waait.',
- 'Kies een steiger met de wind er langs. Aankomen: tegen de wind in op de steiger aan, vaart minderen door te vieren. Afvaren: boot in de wind, boeg afduwen en wegzeilen.',
+ 'Kies een steiger met de wind er langs. Aankomen: tegen de wind in op de steiger aan, vaart minderen door te vieren. Afvaren met gehesen zeilen kan alleen met de boeg in de wind: stootwil achteraan, iemand op de wal duwt schuin naar voren, grootschoot aan en zeilen. (Shell-boek blz. 64-65)',
  ['Met de wind mee aankomen','Te veel vaart','Boeg de verkeerde kant op duwen'],'Helper vangt de boot op.','Aankomen op een precies aangewezen plek.','Vooraf afspreken waar je heen vaart als het mislukt.'),
 w('c07','Afvaren van lager wal',[3],Z,1,3,['e_aflw'],'lagerwal',
  'Wegkomen van een wal waar de wind op staat.',
@@ -185,6 +185,10 @@ t('t11','Reef-carrousel',[3],['t_reef2'],10,
  'Twee andere reefsystemen kennen dan die op de eigen boot.',
  'Drie tafels met foto\'s of modellen: bindrif, rolrif, steekrif of rolfok. Groepjes rouleren en leggen het systeem daarna aan de volgende groep uit. Goede uitleg: snoep.',
  ['Alleen de naam kennen','Niet weten wanneer je reeft'],'Alleen herkennen.','Voor- en nadelen tegen elkaar zetten.'),
+t('t13','Wie wijkt? Zet de situatie neer',N123,['t_regels','e_regels'],10,
+ 'Weten wie voorrang verleent en waarom.',
+ 'Zet met speelgoedbootjes of snoep een situatie neer met windpijl en geef elk team een bordje. Een klein zeilschip wijkt als het oploopt, voor wie stuurboordwal houdt, voor grote schepen, bij het invaren van een hoofdvaarwater, met het zeil over stuurboord tegen zeil over bakboord, en met gelijke boeg als het de loefboot is. Een motorboot wijkt meestal voor zeil en spierkracht. Goed antwoord met reden: snoep. (Shell-boek blz. 96-101)',
+ ['Denken dat je voorrang mag nemen','Vergeten dat je altijd een aanvaring moet voorkomen','Klein en groot schip (20 meter) verwarren'],'Alleen twee zeilboten.','Een team bedenkt de situatie, het andere lost op.'),
 {...t('t12','Reven of niet?',N123,['e_reefnood','t_weer'],10,
  'Op tijd besluiten dat het zeil kleiner moet.',
  'Laat foto\'s of verhalen zien met boot, water, windkracht en bemanning. Iedereen kiest kant: reven of niet. Wie kan uitleggen krijgt een snoepje. Sluit af met reven aan de steiger.',
@@ -197,6 +201,44 @@ t('c22','Winterklaar',[2,3],['e_opruimen','t_onderhoud'],15,
  'De boot voor lange tijd opruimen.',
  'Verdeel taken: schoonmaken, drogen, opschieten, labelen en controleren op schade. Elk team levert een lijstje in van wat kapot is.',
  ['Iets nat wegleggen','Schade niet melden'],'Eén onderdeel per team.','Team maakt zelf de checklist.',{binnen:false,theorie:false})
+);
+// Aanvullingen uit het Shell-boek (J. Peter Hoefnagels, 7e druk, 2019), in eigen woorden.
+const BOEK={
+ o02:{fouten:['Nog niet aan de nieuwe loefkant zitten vóór je de schoot binnenhaalt','Doorsturen na de gijp, waardoor de boot oploeft','De helmstok loslaten','Niet vooraf controleren of je echt voor de wind vaart'],
+  extra:'Voor de wind herken je aan: rimpels recht van achter, vaantje naar voren en de fok rustig te loevert. (Shell-boek blz. 80-83)'},
+ o04:{extra:'Maak eerst de lange slag. Overstag als je het doel dwars peilt. (Shell-boek blz. 72-73)'},
+ o09:{extra:'Aankomen doe je aan de wind, op de sliplijn: daar vangt een helemaal gevierd grootzeil geen wind. Eerst de fok vieren. Te veel vaart? Overstag en opnieuw. (Shell-boek blz. 88-95)',
+  letop:'De walman stapt en springt niet, en houdt de boot vanaf de wal af, nooit vanaf de boot. Zeilend aankomen aan lager wal kan niet. Nooit aanleggen in het riet.'},
+ o10:{opzet:'Hoger wal: kies over welke boeg je wegvaart en ga aan de toekomstige loefkant zitten. Grootschoot helemaal los, fokkenschoot klaar, roer recht. Kijk of het vrij is. De walman houdt de boot aan de voorstag, duwt de steven de goede kant op en stapt in. Fok bak tot de boot vrij is, dan zeilen. Waait de wind schuin, vaar dan weg in de grootste hoek met de wal. (Shell-boek blz. 62-65)',
+  fouten:['Grootschoot niet helemaal los','Roer geven terwijl de boot nog geen vaart heeft','Niet kijken naar het andere verkeer','Bij schuine wind de verkeerde boeg kiezen en verderop de wal raken']},
+ o07:{extra:'Ezelsbruggetje: het roerblad werkt als het voorwiel van een fiets, de boot volgt het roer. Houd de helmstok evenwijdig aan de giek. Bij weinig plek aan hoger wal: eerst recht achteruit deinzen, dan pas over de gekozen boeg wegvaren. (Shell-boek blz. 66-67)'},
+ o16:{opzet:'Verdeel stuur, grootschoot, fok en uitkijk. Stuurman kijkt eerst dwars en achterom en kiest een punt op de wal. Commando\'s: "Klaar om te wenden?", "Ree!", zo nodig "Fok bak!", dan "Fok over!" en "Fok aan!". Vijf keer overstag en wisselen. (Shell-boek blz. 76-79)',
+  fouten:['Fok te vroeg overhalen, waardoor de draai stopt','Te veel of te grof roer','Te weinig vaart vóór de overstag','Grootschoot niet aangetrokken, waardoor de boot terugvalt']},
+ o17:{opzet:'Vaar voor de wind. Ga aan de toekomstige loefkant zitten, roep "Klaar voor de gijp!". Bij meer wind de rechte gijp: iets binnen de wind sturen (ongeveer 5 graden), "Gijp", grootschoot boven het grondblok binnenhalen, dan vlot helemaal vieren en koers houden. Stormrondje: oploeven, overstag (eventueel fok bak) en afvallen. Doe ze om en om. (Shell-boek blz. 84-87)'}
+};
+OEFENINGEN.forEach(o=>{const b=BOEK[o.id];if(!b)return;const {extra,...rest}=b;Object.assign(o,rest);if(extra)o.opzet+=' '+extra});
+
+OEFENINGEN.push(
+w('c27','Oploeven en afvallen',N123,ALLE,1,4,['e_sturen','e_stand'],'driehoek',
+ 'Van koers veranderen met roer en zeil samen.',
+ 'Kies eerst een punt aan de horizon en kijk of het vrij is. Oploeven: roer een beetje laten gaan en de schoot aanhalen, stoppen zodra de zeilen klapperen. Afvallen: eerst ruim vieren en dan sturen. Hangt de fok slap, stop dan met draaien: anders volgt een klapgijp. De fok volgt altijd het grootzeil. Snel uitwijken doe je door op te loeven. (Shell-boek blz. 68-71)',
+ ['Afvallen zonder de schoot te vieren','Doordraaien tot in de wind','Doordraaien terwijl de fok doodvalt','Schoot om de hand of tussen de tanden'],'Alleen roer en grootschoot, tussen halve wind en aan de wind.','De leerling voorspelt eerst of het oploeven of afvallen wordt.','Bij het afvallen tot voor de wind: hoofd onder de giek vandaan.'),
+w('c23','Zoek de sliplijn',N123,ALLE,2,4,['e_aankhw','e_stil'],'aanleggen',
+ 'De koers vinden waarop je met gevierde zeilen stil komt te liggen.',
+ 'Leg een gele boei bovenwinds als "de wal". Vaar erheen en vier het grootzeil helemaal. Klappert het hele zeil, dan zit je op de sliplijn. Vangt het nog wind: kort afvallen en weer oploeven. Regel de vaart met de schoot en leg de boeg stil bij de boei. (Shell-boek blz. 88-93)',
+ ['Op halve wind of ruimer aankomen: dan stop je niet','Te vroeg alle snelheid kwijt en verlijeren','Doorzetten terwijl je te hard gaat'],'Eerst alleen de sliplijn zoeken, zonder boei.','Naar een punt dat niet bezeild is: met een dwarspeiling overstag en dan op de sliplijn.','Oefen bij een boei, niet bij een rode of groene ton.'),
+w('c24','Hoog aan de wind: stuur op de fok',N123,ALLE,2,4,['e_kruisen','e_stand','e_sturen'],'kruisrak',
+ 'Zo hoog mogelijk varen zonder te knijpen.',
+ 'Zet de zeilen strak en loef op tot de fok net wil killen. Kilt de fok: vlot van de wind af. Kilt hij niet: rustig naar de wind toe. Zonder fok doe je hetzelfde met het voorste deel van het grootzeil. Laat de leerling voelen hoe de boot vertraagt bij knijpen. (Shell-boek blz. 72-75)',
+ ['Knijpen: te hoog sturen, de boot valt stil','Zeilen als een plank aantrekken bij weinig wind','Naar het roer kijken in plaats van naar de fok'],'Instructeur zegt "hoger" en "lager".','Twee boten naast elkaar: wie wint de meeste hoogte?','Binnen 45 graden van de wind kom je niet: dat is de dode hoek.'),
+w('c25','Dwarspeiling: wanneer overstag?',[2,3],ALLE,2,4,['e_bovenwinds','e_kruisen'],'kruisrak',
+ 'Op het juiste moment overstag om een punt in één slag te halen.',
+ 'Leg een boei recht in de wind. Vaar hoog aan de wind en kijk dwars op de boot. Ligt de boei dwars, dan overstag. Laat leerlingen eerst roepen wanneer zij denken dat het kan. Maak de lange slag eerst. (Shell-boek blz. 72-73 en 76-77)',
+ ['Hoofd niet ver genoeg draaien en te vroeg overstag','Peilen terwijl je niet hoog aan de wind vaart','Na de draai de weg kwijt: geen punt op de horizon gekozen'],'Arm langs de doft uitsteken als peillijn.','Leerling kiest zelf het moment en legt uit waarom.','Eerst dwars en achterom kijken of het vrij is.'),
+w('c26','S-gijp en rechte gijp',[2,3],['K'],1,3,['e_gijp'],'halfGijp',
+ 'Beide gijpen kennen en weten welke je kiest.',
+ 'Vaar voor de wind op een lang rak. S-gijp (licht weer): grootzeil helemaal binnen, naar de nieuwe loefkant sturen, na de klap vlot vieren en de draai eruit halen. Rechte gijp (meer wind): eerst iets binnen de wind, daarna zonder koersverandering het zeil overzetten. Om en om, en de leerling legt uit waarom. (Shell-boek blz. 80-87)',
+ ['Te laat aan de nieuwe loefkant','Doorsturen na de gijp','Gaffel en giek komen niet tegelijk over'],'Instructeur houdt het roer mee vast.','Leerling kiest zelf welke gijp bij de wind past.','Fok die te loevert plotseling inzakt: je vaart te veel binnen de wind, direct iets oploeven.')
 );
 // Bestaande oefeningen en spellen aan de eisen koppelen.
 const KOPPEL={o01:'overstag',o02:'gijp',o03:'wedstrijd gijp overstag',o04:'kruisen bovenwinds overstag',o05:'sturen gewicht stand',o06:'stil bijz',o07:'bijz achteruit',o08:'stil',o09:'aankhw',o10:'afhw',o11:'overstag wedstrijd',o12:'gijp wedstrijd',o13:'boei wedstrijd',o14:'wedstrijd',o15:'omslaan',o16:'overstag bemannen',o17:'gijp vermijd',o18:'mob',o19:'reven reefnood',o20:'aankhw afhw',s01:'sturen',s02:'overstag gijp stil',s05:'achteruit'};
