@@ -20,6 +20,7 @@ button.main{background:var(--btn);border-color:var(--btn);color:#fff}
 .stage{position:sticky;top:0;height:100vh;height:100svh;min-height:420px;align-self:start;color:#fff}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .head{position:absolute;left:20px;top:16px;right:20px;pointer-events:none}
+.head h1{pointer-events:auto;width:fit-content}
 .head p{color:#e3f4f2;margin-top:4px}
 .ov{position:absolute;right:20px;top:16px;text-align:right;pointer-events:none;line-height:1.3}.ov b{display:block;font:600 28px/1.1 'Barlow Condensed',sans-serif}
 .show{position:absolute;left:16px;bottom:14px;right:16px;display:flex;flex-wrap:wrap;gap:6px}
@@ -63,7 +64,7 @@ details>div{padding:4px 0 16px 24px;display:grid;gap:10px;max-width:80ch}
 <section class="sim" aria-label="Simulator">
   <div class="stage">
     <canvas id="view" role="img" aria-label="Zeilboot van boven gezien met het zeil, de luchtstroom en de krachten"></canvas>
-    <div class="head"><h1>Wind in je zeil</h1><p id="course"></p></div>
+    <div class="head"><h1 onclick="parent.Ei?.toon(6)">Wind in je zeil</h1><p id="course"></p></div>
     <div class="ov" aria-hidden="true"><b id="ovS"></b><span id="ovH"></span></div>
     <div class="show" id="show" role="group" aria-label="Laat zien in het beeld"></div>
   </div>

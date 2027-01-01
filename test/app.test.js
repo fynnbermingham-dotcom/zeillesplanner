@@ -63,7 +63,7 @@ const stap = (n) => console.log('ok  ' + n);
     const g1 = await w.evaluate(() => [gespeeld.length, gespeeld[0].currentTime > 2, gespeeld[0].error]); assert.deepEqual(g1, [1, true, null]);
     await w.click('.al-knop'); assert.equal(await w.locator('.al').count(), 0); assert.equal(await w.textContent('#oordeel'), 'Niet goed'); assert.equal(await w.evaluate(() => document.activeElement.id), 'verder'); stap('fout antwoord geeft alarm met geluid');
 
-    // Vijf verstopte foto's, elk op een eigen plek.
+    // Zeven verstopte foto's, elk op een eigen plek.
     await p.evaluate(() => { window.gespeeld = 0; const P = Audio.prototype.play; Audio.prototype.play = function () { gespeeld++; return P.call(this); }; });
     const ei = async n => { await p.waitForSelector('.ei'); await p.waitForTimeout(1300); assert.ok(await p.evaluate(n => { const i = document.querySelector('.ei img'); return i.src.endsWith(`ei/e${n}.jpg`) && i.naturalWidth > 0; }, n), 'foto ' + n); await shot('ei-' + n); await p.click('.ei button'); assert.equal(await p.locator('.ei').count(), 0); };
     await ga('voortgang'); await F('voortgang').evaluate(() => { location.hash = ''; }); await F('voortgang').click('text=/^Bakstag$/'); await ei(1);
@@ -71,7 +71,9 @@ const stap = (n) => console.log('ok  ' + n);
     await ga('boten'); await F('boten').click('#titel'); await ei(3);
     await p.click('#logo'); await p.click('#menukop img'); await ei(4);
     await ga('wijkt'); await F('wijkt').click('#stop'); const bt = await F('wijkt').locator('#affiche svg g').boundingBox(); await p.mouse.click(bt.x + bt.width / 2, bt.y + bt.height * .45); await ei(5);
-    assert.equal(await p.evaluate(() => gespeeld), 5); stap('vijf verstopte foto\'s met knal');
+    await ga('trim'); await F('trim').click('h1'); await ei(6);
+    await ga('water'); await F('water').click('#geheim'); await ei(7);
+    assert.equal(await p.evaluate(() => gespeeld), 7); stap('zeven verstopte foto\'s met knal');
     await ga('trim'); const z = F('trim'); await z.click('#start'); await shot('8-trim-opdracht'); await z.click('#check'); assert.match(await z.textContent('#cTitle'), /strak/);
     const beste = await z.evaluate(() => Model.diagnose(sim.input()).best.sheet); await z.evaluate(s => sim.set('sheet', s), beste); await z.click('#check'); assert.match(await z.textContent('#cTitle'), /^Opgelost/); await shot('8-trim-goed');
     assert.equal(await p.evaluate(() => localStorage['ezb:trim-opgelost']), '[0]'); await z.click('#leave');
