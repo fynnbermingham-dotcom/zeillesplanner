@@ -29,6 +29,7 @@ dialog button:focus-visible{outline:3px solid #14181a;outline-offset:2px}
 #zeker,#kapot{border:3px solid var(--rood);padding:12px;margin-top:12px}
 #melding{font-weight:700;margin:12px 0 0}
 @media(min-width:760px){#apps{grid-template-columns:1fr repeat(2,130px) 90px repeat(3,130px) 1fr}#apps button:first-child{grid-column:2}dialog{margin:auto}}
+@media(max-width:419px){#apps button{font-size:16px}}
 @media(max-width:359px){#apps{grid-template-columns:repeat(2,minmax(0,1fr)) 62px repeat(3,minmax(0,1fr))}#apps button{font-size:15px;padding:4px 0}}
 @media(max-height:460px){#apps button{min-height:50px;flex-direction:row}#logo img{height:36px}}
 @media print{#apps{display:none}}
